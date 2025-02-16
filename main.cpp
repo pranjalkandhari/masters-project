@@ -4,32 +4,26 @@ namespace fs = std::filesystem;
 #define ll long long
 using namespace std;
 
-// Function to convert degrees to radians
-double toRadians(double degree) {
-    return degree * M_PI / 180.0;
-}
-
-// Function to calculate Haversine distance between 2 points
-double haversine(double lat1, double lon1, double lat2, double lon2) {
-    // Radius of the Earth in kilometers
-    const double R = 6371.0;
-
-    // Convert latitude and longitude from degrees to radians
-    lat1 = toRadians(lat1);
-    lon1 = toRadians(lon1);
-    lat2 = toRadians(lat2);
-    lon2 = toRadians(lon2);
-
-    // Differences in latitude and longitude
-    double dLat = lat2 - lat1;
-    double dLon = lon2 - lon1;
-
-    // Haversine formula
-    double a = pow(sin(dLat / 2), 2) + cos(lat1) * cos(lat2) * pow(sin(dLon / 2), 2);
-    double c = 2 * atan2(sqrt(a), sqrt(1 - a));
-    double distance = R * c;
-
-    return distance; // Distance in kilometers
+double haversine(double lat1, double lon1, double lat2, double lon2)
+    {
+        // distance between latitudes
+        // and longitudes
+        double dLat = (lat2 - lat1) *
+                      M_PI / 180.0;
+        double dLon = (lon2 - lon1) * 
+                      M_PI / 180.0;
+ 
+        // convert to radians
+        lat1 = (lat1) * M_PI / 180.0;
+        lat2 = (lat2) * M_PI / 180.0;
+ 
+        // apply formulae
+        double a = pow(sin(dLat / 2), 2) + 
+                   pow(sin(dLon / 2), 2) * 
+                   cos(lat1) * cos(lat2);
+        double rad = 6371;
+        double c = 2 * asin(sqrt(a));
+        return rad * c;
 }
 
 int main() {
@@ -86,6 +80,8 @@ int main() {
 
             // Weight is the Euclidean distance between 2 points.
             double weight = haversine(lat1, lon1, lat2, lon2); // Distance in kilometers.
+            weight *= 1000;
+            //cout<<"weight: "<<weight<<endl;
             
             graph[a].push_back(make_pair(b, weight));
             graph[b].push_back(make_pair(a, weight));
@@ -93,6 +89,6 @@ int main() {
         // Now our graph and vertex_coordinate_map are ready.
         find_k_centers(graph, 100);
         cout<<"==============================="<<endl;
-        break;
+        //break;
     }
 }

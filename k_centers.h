@@ -2,72 +2,91 @@
 using namespace std;
 
 void dijkstra(vector<vector<pair<int, double> > > graph, int src, vector<double> &distances) {
+    
+    set<int> set_A; // Set of nodes whos shortest distance has been found.
 
-    distances[src] = 0;
-
-	set<int> set_A; // Nodes whos minimum path lenght have been found.
-	set_A.insert(src);
-	int last_A = src;
-
-	// The set (priority queue) of nodes from which next node to be added in set A will be found:
     auto cmp = [](const pair<int, double>& a, const pair<int, double>& b) {
         return a.second > b.second;
     };
 
     // Create a priority_queue with the lambda comparator.
-    priority_queue<pair<int, double>, vector<pair<int, double>>, decltype(cmp)> set_B_pq(cmp);
-	
-    // Set C: Remaining nodes not in set A and B.i
+    priority_queue<pair<int, double>, vector<pair<int, double>>, decltype(cmp)> set_B_pq(cmp); // Priority queue to store node, total_distance next to consider.
+    
+    distances[src] = 0;
+    set_A.insert(src);
 
-	// Running dijistra's algorithm:
-	while(set_A.size() < graph.size()) { // In the original paper the loop closes when a specific node is found.
-		// Step 1:
-		for (int i=0; i<graph[last_A].size(); i++) {
-			if (distances[last_A] + graph[last_A][i].second < distances[graph[last_A][i].first])
-			{
-                set_B_pq.push(make_pair(distances[last_A] + graph[last_A][i].second, graph[last_A][i].first));
-				distances[graph[last_A][i].first] = distances[last_A] + graph[last_A][i].second;
-			}
-		}
+    // Add neighbours of source in set B (priority queue):
+    for (int i=0; i<graph[src].size(); i++) {
+        set_B_pq.push(graph[src][i]);
+    }
 
-		// Step 2:
-		pair<int, double> min_dist_node_pair = set_B_pq.top();
+    while(set_B_pq.size() > 0) {
+        // Get and remove the smallest value element in the set B priority queue:
+        pair<int, double> smallest_node = set_B_pq.top();
         set_B_pq.pop();
-		set_A.insert(min_dist_node_pair.second);
-		last_A = min_dist_node_pair.second;
-	}
+        // Now we check if this smallest element improves our distance from src.
+        if (smallest_node.second < distances[smallest_node.first]) {
+            // Smallest node goes into the set A as we are sure this the smallest distance to reach it from the source.
+            set_A.insert(smallest_node.first);
+
+            distances[smallest_node.first] = smallest_node.second;
+            
+            // Now add neighbours of the smallest node to set B priority queue:
+            for (int i=0; i<graph[smallest_node.first].size(); i++) {
+                if ( set_A.find(graph[smallest_node.first][i].first) == set_A.end()) {
+                    set_B_pq.push(make_pair(graph[smallest_node.first][i].first, smallest_node.second + graph[smallest_node.first][i].second));
+                }
+            }
+        } else {
+            // The smallest node is already in set A.
+        }
+    }
 }
 
 set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double> > > graph, double r) {
+    // cout<<"r: "<<r<<endl;
+    // cout<<"graph.size(): "<<graph.size()<<endl;
+    
     set<int> S; // The distance-r independent set
-    set<int> T; // Set of elements that not yet processed
+    
+    vector<int> T_list; // Set of elements that not yet processed
     for (int i=0; i<graph.size(); i++) { // Adding all elements to T.
-        T.insert(i);
+        T_list.push_back(i);
     }
+    // Create a random device and a random number generator
+    std::random_device rd; // Seed generator
+    std::mt19937 rng(rd()); // Random number generator
+
+    // Shuffle the vector
+    std::shuffle(T_list.begin(), T_list.end(), rng);
     vector<double> distances(graph.size(), numeric_limits<double>::max()); // Array of distances
 
-    while (T.size() > 0) {
-        // Finding random number from the set T.
-        srand(static_cast<unsigned>(time(0)));
-        // Generate a random index within the range of the set size
-        int random_index = rand() % T.size();
-        // Get the random element by iterating to the random index
-        auto it = T.begin();
-        advance(it, random_index); // Move the iterator to the random index
-        int v = *it; // v: andom number from the set T.
+    stack<int> T_stack;
+    for (int i=0; i<T_list.size(); i++) {
+        T_stack.push(T_list[i]);
+    }
 
-        T.erase(v);
+    while (T_stack.size() > 0) {
+        int v = T_stack.top();
+        T_stack.pop();
         if (distances[v] > r) {
             S.insert(v);
             dijkstra(graph, v, distances);
+        } else {
+            //cout<<"distances[v]: "<<distances[v]<<endl;
         }
     }
+    // cout<<"SET S is:"<<endl;
+    // for (int e: S) {
+    //     cout<<e<<" ";
+    // }
+    // cout<<endl;
     return S;
 }
 
 // Returns a vector with k nodes: k centers.
 set<int> find_k_centers(vector<vector<pair<int, double> > > graph, int k) {
-    cout<<"find_k_centers"<<endl;
+    // cout<<"find_k_centers"<<endl;
     if (k == 0) {
         return set<int>();
     }
@@ -84,8 +103,9 @@ set<int> find_k_centers(vector<vector<pair<int, double> > > graph, int k) {
     set<int> k_centers;
     double max_distance_from_k_centers = -1;
     while(start<=end) {
-        cout<<"START: "<<start<<endl;
-        cout<<"END: "<<end<<endl;
+        cout<<"start: "<<start<<endl;
+        cout<<"end: "<<end<<endl;
+        cout<<"mid: "<<mid<<endl;
         mid = (start+end)/2;
         set<int> maximal_distance_r_independent_set = find_maximal_distance_r_independent_set(graph, mid);
         if (maximal_distance_r_independent_set.size() <= k) {
@@ -96,6 +116,7 @@ set<int> find_k_centers(vector<vector<pair<int, double> > > graph, int k) {
         } else {
             start = mid + 1;
         }
+        cout<<"-----"<<endl;
     }
     cout<<"Best (minimized) maximum distance from k centers is: "<<max_distance_from_k_centers<<endl;
     // If the set is smaller than k. We add extra elements. If can only improve the answer.
