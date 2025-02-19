@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leaflet Map Viewer with Optional Edges</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Updated Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin=""/>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+        .top-menu {
+            padding: 10px;
+            background: #f5f5f5;
+        }
+        #map {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top menu with file selection (form) and a separate checkbox for toggling edges -->
+    <div class="top-menu">
+        <!-- File selection form: submitting this will update the file -->
+        <form method="POST">
+            <label for="filename">Select File:</label>
+            <select name="filename" id="filename">
+                {% for file in file_list %}
+                    <option value="{{ file }}" {% if file == selected_file %}selected{% endif %}>
+                        {{ file }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit">Update</button>
+        </form>
+        <!-- Checkbox to toggle edge visibility without triggering a form update -->
+        <div>
+            <input type="checkbox" id="toggleEdges">
+            <label for="toggleEdges">Hide Edges</label>
+        </div>
+    </div>
+    
+    <!-- Map container -->
+    <div id="map"></div>
+    
+    <!-- Updated Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+    <script>
+        // The data (vertices and edges) injected from Flask (as a JSON object)
+        const data = {{ data | tojson | safe }};
+        console.log("DATA", data);
+        const vertices = data.vertices;
+        const edges = data.edges;
+        
+        // Initialize the Leaflet map
+        const map = L.map('map');
+        
+        // Array to hold all LatLng points for setting map bounds
+        const latlngs = [];
+        
+        // Create a lookup for node coordinates by node_id
+        const nodeCoordinates = {};
+        
+        // Add markers for each vertex
+        vertices.forEach(vertex => {
+            const latlng = [vertex.lat, vertex.lon];
+            latlngs.push(latlng);
+            nodeCoordinates[vertex.node_id] = latlng;
+            
+            const markerOptions = vertex.highlighted 
+                ? { color: 'red', radius: 6, fillOpacity: 0.9 }
+                : { color: 'blue', radius: 4, fillOpacity: 0.7 };
+            
+            L.circleMarker(latlng, markerOptions)
+                .addTo(map)
+                .bindPopup("Node ID: " + vertex.node_id);
+        });
+        
+        // Create and store edge polylines in an array
+        const edgeLayers = [];
+        edges.forEach(edge => {
+            const source = nodeCoordinates[edge.source];
+            const target = nodeCoordinates[edge.target];
+            if (source && target) {
+                const polyline = L.polyline([source, target], { color: 'green', weight: 2 });
+                polyline.addTo(map);
+                edgeLayers.push(polyline);
+            }
+        });
+        
+        // Fit the map bounds to include all markers with some padding
+        if (latlngs.length > 0) {
+            const bounds = L.latLngBounds(latlngs);
+            map.fitBounds(bounds, { padding: [20, 20] });
+        } else {
+            map.setView([0, 0], 2);
+        }
+        
+        // Add a base tile layer (OpenStreetMap)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: 'Map data © <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        // Add event listener to the checkbox to toggle edge visibility
+        const toggleEdgesCheckbox = document.getElementById('toggleEdges');
+        toggleEdgesCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                // Hide edges: remove each edge layer from the map
+                edgeLayers.forEach(layer => map.removeLayer(layer));
+            } else {
+                // Show edges: add each edge layer back to the map
+                edgeLayers.forEach(layer => map.addLayer(layer));
+            }
+        });
+    </script>
+</body>
+</html>
