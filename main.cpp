@@ -82,13 +82,21 @@ int main() {
         }
 
         // Now our graph and vertex_coordinate_map are ready.
+        
+        // Calling find_k_centers with execution time calculation:
+        auto start = chrono::high_resolution_clock::now();
+        
         set<int> k_centers = find_k_centers(graph, 100);
+        
+        auto end = chrono::high_resolution_clock::now();
+        auto duration = chrono::duration_cast<chrono::milliseconds>(end - start);
+        cout<<"Execution time: "<<duration.count()<<" ms."<<endl;
         
         generate_output_file(vertex_coordinate_map, k_centers, path + "outputs/out" + file, edge_list);
         generate_output_file(vertex_coordinate_map, k_centers, VISUALIZING_APP_OUTPUTS_PATH + file, edge_list);
 
         cout<<"==============================="<<endl;
-        //break;
+        break;
     }
 }
 
@@ -116,9 +124,9 @@ double haversine(double lat1, double lon1, double lat2, double lon2) {
 
 
 void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path, set<pair<int, int>> &edge_list) {
-    std::ofstream outFile(output_file_path);
+    ofstream outFile(output_file_path);
     if (!outFile) {
-        std::cerr << "Error opening file: " << output_file_path << std::endl;
+        cerr<<"Error opening file: "<<output_file_path<<endl;
         return;
     }
 
