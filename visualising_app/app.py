@@ -67,7 +67,7 @@ def parse_file(filename):
         source = int(source_str)
         target = int(target_str)
         edges.append({'source': source, 'target': target})
-    print(edges)
+    #print(edges)
     return vertices, edges
 
 @app.route('/', methods=['GET', 'POST'])

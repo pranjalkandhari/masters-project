@@ -88,7 +88,7 @@ int main() {
         generate_output_file(vertex_coordinate_map, k_centers, VISUALIZING_APP_OUTPUTS_PATH + file, edge_list);
 
         cout<<"==============================="<<endl;
-        break;
+        //break;
     }
 }
 
