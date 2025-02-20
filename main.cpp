@@ -119,12 +119,13 @@ int main() {
         max_distance, max_distance_center);
 
         cout<<"==============================="<<endl;
-        break;
+        //break;
     }
 }
 
 
 double haversine(double lat1, double lon1, double lat2, double lon2) {
+    // This function is taken from GFG: https://www.geeksforgeeks.org/haversine-formula-to-find-distance-between-two-points-on-a-sphere/
     // distance between latitudes
     // and longitudes
     double dLat = (lat2 - lat1) *
@@ -157,6 +158,9 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
     outFile<<"k = "<<k_centers.size()<<"\n";
     outFile<<"V = "<<vertex_coordinate_map.size()<<"\n";
     outFile<<"E = "<<edge_list.size()<<"\n";
+    outFile<<"time_in_ms = "<<time_in_ms<<"\n";
+    outFile<<"max_distance_from_centers = "<<max_distance_from_centers<<"\n";
+    outFile<<"max_distance_center = "<<max_distance_center<<"\n";
 
     for (int num : k_centers) {
         outFile << num << '\n';
