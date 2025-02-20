@@ -6,9 +6,12 @@ using namespace std;
 
 double haversine(double lat1, double lon1, double lat2, double lon2);
 
-void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path, set<pair<int, int>> &edge_list);
+void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path, 
+    set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center);
 
 string VISUALIZING_APP_OUTPUTS_PATH = "visualising_app/outputs/";
+
+bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
 
 int main() {
     string path = "data/road_networks/";
@@ -91,9 +94,29 @@ int main() {
         auto end = chrono::high_resolution_clock::now();
         auto duration = chrono::duration_cast<chrono::milliseconds>(end - start);
         cout<<"Execution time: "<<duration.count()<<" ms."<<endl;
+
+        double max_distance = -1;
+        int max_distance_center = -1;
+
+        if (FIND_MAX_DISTANCE) {
+            vector<double> distances(graph.size(), numeric_limits<double>::max());
+            for (int center: k_centers) {
+                dijkstra(graph, center, distances);
+            }
+            for (int i=0; i<distances.size(); i++) {
+                if (distances[i] > max_distance) {
+                    max_distance = distances[i];
+                    max_distance_center = i;
+                }
+            }
+            cout<<"max_distance: "<<max_distance<<endl;
+            cout<<"max_distance_center: "<<max_distance_center<<endl;
+        }
         
-        generate_output_file(vertex_coordinate_map, k_centers, path + "outputs/out" + file, edge_list);
-        generate_output_file(vertex_coordinate_map, k_centers, VISUALIZING_APP_OUTPUTS_PATH + file, edge_list);
+        generate_output_file(vertex_coordinate_map, k_centers, path + "outputs/out" + file, edge_list, duration.count(), 
+        max_distance, max_distance_center);
+        generate_output_file(vertex_coordinate_map, k_centers, VISUALIZING_APP_OUTPUTS_PATH + file, edge_list, duration.count(), 
+        max_distance, max_distance_center);
 
         cout<<"==============================="<<endl;
         break;
@@ -123,7 +146,8 @@ double haversine(double lat1, double lon1, double lat2, double lon2) {
 }
 
 
-void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path, set<pair<int, int>> &edge_list) {
+void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path, 
+    set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center) {
     ofstream outFile(output_file_path);
     if (!outFile) {
         cerr<<"Error opening file: "<<output_file_path<<endl;
@@ -132,6 +156,7 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
 
     outFile<<"k = "<<k_centers.size()<<"\n";
     outFile<<"V = "<<vertex_coordinate_map.size()<<"\n";
+    outFile<<"E = "<<edge_list.size()<<"\n";
 
     for (int num : k_centers) {
         outFile << num << '\n';

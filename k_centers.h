@@ -1,7 +1,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-void dijkstra(vector<vector<pair<int, double> > > graph, int src, vector<double> &distances) {
+void dijkstra(vector<vector<pair<int, double> > > &graph, int src, vector<double> &distances) {
     
     set<int> set_A; // Set of nodes whos shortest distance has been found.
 
@@ -43,7 +43,7 @@ void dijkstra(vector<vector<pair<int, double> > > graph, int src, vector<double>
     }
 }
 
-set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double> > > graph, double r) {
+set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double> > > &graph, double r) {
     // cout<<"r: "<<r<<endl;
     // cout<<"graph.size(): "<<graph.size()<<endl;
     
@@ -85,7 +85,7 @@ set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double>
 }
 
 // Returns a vector with k nodes: k centers.
-set<int> find_k_centers(vector<vector<pair<int, double> > > graph, int k) {
+set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k) {
     // cout<<"find_k_centers"<<endl;
     if (k == 0) {
         return set<int>();
