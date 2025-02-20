@@ -18,34 +18,56 @@
             display: flex;
             flex-direction: column;
         }
+        /* Top menu background spans full width */
         .top-menu {
-            padding: 10px;
+            width: 100%;
             background: #f5f5f5;
+        }
+        /* Center the content and limit to 800px */
+        .top-menu .content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between; /* space out form & metadata, etc. */
+            flex-wrap: wrap; /* allow wrapping on smaller screens */
         }
         #map {
             flex: 1;
         }
+        /* Optional: style for the meta_data div to keep it from getting too wide */
+        #meta_data {
+            margin: 0 10px;
+        }
     </style>
 </head>
 <body>
-    <!-- Top menu with file selection (form) and a separate checkbox for toggling edges -->
+    <!-- Top menu spans the full width -->
     <div class="top-menu">
-        <!-- File selection form: submitting this will update the file -->
-        <form method="POST">
-            <label for="filename">Select File:</label>
-            <select name="filename" id="filename">
-                {% for file in file_list %}
-                    <option value="{{ file }}" {% if file == selected_file %}selected{% endif %}>
-                        {{ file }}
-                    </option>
-                {% endfor %}
-            </select>
-            <button type="submit">Update</button>
-        </form>
-        <!-- Checkbox to toggle edge visibility without triggering a form update -->
-        <div>
-            <input type="checkbox" id="toggleEdges">
-            <label for="toggleEdges">Hide Edges</label>
+        <!-- .content is centered and limited to 800px -->
+        <div class="content">
+            <!-- File selection form: submitting this will update the file -->
+            <form method="POST" style="margin: 0 10px 0 0;">
+                <label for="filename">Select File:</label>
+                <select name="filename" id="filename">
+                    {% for file in file_list %}
+                        <option value="{{ file }}" {% if file == selected_file %}selected{% endif %}>
+                            {{ file }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Update</button>
+            </form>
+
+            <!-- Meta data area -->
+            <div id="meta_data"></div>
+
+            <!-- Checkbox to toggle edge visibility without triggering a form update -->
+            <div style="margin: 0 10px;">
+                <input type="checkbox" id="toggleEdges">
+                <label for="toggleEdges">Hide Edges</label>
+            </div>
         </div>
     </div>
     
@@ -66,6 +88,10 @@
         // Initialize the Leaflet map
         const map = L.map('map');
         
+        // Create a custom pane for highlighted markers with higher z-index
+        map.createPane('highlightedPane');
+        map.getPane('highlightedPane').style.zIndex = 650;
+        
         // Array to hold all LatLng points for setting map bounds
         const latlngs = [];
         
@@ -79,13 +105,26 @@
             nodeCoordinates[vertex.node_id] = latlng;
             
             const markerOptions = vertex.highlighted 
-                ? { color: 'red', radius: 6, fillOpacity: 0.9 }
+                ? { color: 'red', radius: 6, fillOpacity: 0.9, pane: 'highlightedPane' }
                 : { color: 'blue', radius: 4, fillOpacity: 0.7 };
             
             L.circleMarker(latlng, markerOptions)
                 .addTo(map)
                 .bindPopup("Node ID: " + vertex.node_id);
         });
+
+        // Add meta data:
+        // "k": k,
+        //     "V": V,
+        //     "E": E,
+        //     "execution_time_ms": execution_time_ms,
+        //     "max_distance_from_centers": max_distance_from_centers,
+        //     "max_distance_center": max_distance_center,
+        document.getElementById("meta_data").innerText = `V = ${data.V}
+E = ${data.E}
+k = ${data.k}
+Execution Time (ms) = ${data.execution_time_ms}
+Max distance from centers = ${data.max_distance_from_centers}`;
         
         // Create and store edge polylines in an array
         const edgeLayers = [];
