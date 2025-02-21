@@ -13,7 +13,18 @@ def get_file_list():
         full_path = os.path.join(DATA_DIR, file)
         if os.path.isfile(full_path):
             files.append(file)
-    return sorted(files)
+    files = sorted(files)
+    return files
+    file_k_tup_list = []
+    for file in files:
+        li = file.split('_')
+        file_k_tup_list.append((file, int(li[-1].split('.')[0])))
+    print(file_k_tup_list)
+    sorted_file_k_tup_list = sorted(file_k_tup_list, key=lambda x: x[1])
+    sorted_files = []
+    for file,k in sorted_file_k_tup_list:
+        sorted_files.append(file)
+    return sorted_files
 
 def parse_file(filename):
     """
