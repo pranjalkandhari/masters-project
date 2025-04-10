@@ -1,11 +1,13 @@
 k = 2
 V = 500
 E = 540
-time_in_ms = 9
-max_distance_from_centers = 1447.63
-max_distance_center = 467
-373
-449
+time_in_ms = 11
+max_distance_from_centers = 1282.91
+max_distance_center = 486
+average_distance = 616.282
+median_distance = 588.805
+99
+207
 0 48.6674 9.24456
 1 48.6673 9.24487
 2 48.6676 9.24433

@@ -57,6 +57,32 @@
                         </option>
                     {% endfor %}
                 </select>
+
+                <br>
+                <label for="algorithm">Algorithm:</label>
+                <select name="algorithm" id="algorithm">
+                    
+                </select>
+
+                <br>
+                <label for="s_value">Starting node:</label>
+                <select name="s_value" id="s_value">
+                    
+                </select>
+
+                <br>
+                <label for="e_value">Ending nodes:</label>
+                <select name="e_value" id="e_value">
+                    
+                </select>
+
+                <br>
+                <label for="k_value">k value:</label>
+                <select name="k_value" id="k_value">
+                    
+                </select>
+                
+                <br>
                 <button type="submit">Update</button>
             </form>
 
@@ -124,7 +150,10 @@
 E = ${data.E}
 k = ${data.k}
 Execution Time (ms) = ${data.execution_time_ms}
-Max distance from centers = ${data.max_distance_from_centers}`;
+Max distance from centers = ${data.max_distance_from_centers}
+Average distance = ${data.average_distance}
+Median distance = ${data.median_distance}
+`;
         
         // Create and store edge polylines in an array
         const edgeLayers = [];

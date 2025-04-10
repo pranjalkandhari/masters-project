@@ -27,6 +27,7 @@ def get_file_list():
     return sorted_files
 
 def parse_file(filename):
+    print("parse_file called")
     """
     Parses the selected file.
     
@@ -51,11 +52,13 @@ def parse_file(filename):
         execution_time_ms = int(lines[3].split('=')[1].strip())
         max_distance_from_centers = float(lines[4].split('=')[1].strip())
         max_distance_center = int(lines[5].split('=')[1].strip())
+        average_distance = float(lines[6].split('=')[1].strip())
+        median_distance = float(lines[7].split('=')[1].strip())
     except Exception as e:
         raise ValueError(f"Error parsing header values in {filename}: {e}")
     
     # Get the highlighted node IDs (as strings)
-    NUMBER_OF_META_DATA_LINES = 6
+    NUMBER_OF_META_DATA_LINES = 8
     highlighted_ids = set(lines[NUMBER_OF_META_DATA_LINES:NUMBER_OF_META_DATA_LINES+k])
     
     # Get vertices (each with node_id, latitude, longitude)
@@ -84,20 +87,19 @@ def parse_file(filename):
         target = int(target_str)
         edges.append({'source': source, 'target': target})
     #print(edges)
-    return k,V,E,execution_time_ms,max_distance_from_centers,max_distance_center, vertices, edges
+    return k,V,E,execution_time_ms,max_distance_from_centers, max_distance_center, average_distance, median_distance, vertices, edges
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
     file_list = get_file_list()
     selected_file = None
     vertices = []
-    
     # Process form submission
     if request.method == 'POST':
         selected_file = request.form.get('filename')
         if selected_file:
             try:
-                k,V,E,execution_time_ms,max_distance_from_centers,max_distance_center, vertices, edges = parse_file(selected_file)
+                k,V,E,execution_time_ms,max_distance_from_centers,max_distance_center, average_distance, median_distance, vertices, edges = parse_file(selected_file)
             except Exception as e:
                 print(f"Error: {e}")
     
@@ -105,10 +107,10 @@ def index():
     if not selected_file and file_list:
         selected_file = file_list[0]
         try:
-            k,V,E,execution_time_ms,max_distance_from_centers,max_distance_center, vertices, edges = parse_file(selected_file)
+            k,V,E,execution_time_ms,max_distance_from_centers,max_distance_center, average_distance, median_distance, vertices, edges = parse_file(selected_file)
         except Exception as e:
             print(f"Error: {e}")
-    
+
     # Pass the data to the template as JSON (for easy use in JavaScript)
     data = {"k": k,
             "V": V,
@@ -116,7 +118,9 @@ def index():
             "execution_time_ms": execution_time_ms,
             "max_distance_from_centers": max_distance_from_centers,
             "max_distance_center": max_distance_center,
-            "vertices": vertices, 
+            "average_distance":average_distance,
+            "median_distance":median_distance,
+            "vertices": vertices,
             "edges": edges}
 
     return render_template('index.html', 

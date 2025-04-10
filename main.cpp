@@ -9,13 +9,16 @@ double haversine(double lat1, double lon1, double lat2, double lon2);
 void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path, 
     set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center, vector<double> &distances);
 
-// Set of algorithms, 1: mdri, 
+// Algorithms, 1: mdri, 2: Gonzalez algorithm
 set<int> set_of_a = {1};
 
+// Starting point of the algorithm, 1: random, 2:
 set<int> set_of_s = {1};
 
+// Ending extra node addition. 1: Sequential, 2:
 set<int> set_of_e = {1};
 
+// Set of k values
 set<int> set_of_k = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000};
 
 string VISUALIZING_APP_OUTPUTS_PATH = "visualising_app/outputs/";
@@ -106,7 +109,7 @@ int main() {
                         // Calling find_k_centers with execution time calculation:
                         auto start = chrono::high_resolution_clock::now();
                         
-                        set<int> k_centers = find_k_centers(graph, k);
+                        set<int> k_centers = find_k_centers(graph, k, a, s, e);
                         
                         auto end = chrono::high_resolution_clock::now();
                         auto duration = chrono::duration_cast<chrono::milliseconds>(end - start);
@@ -185,12 +188,31 @@ double haversine(double lat1, double lon1, double lat2, double lon2) {
 }
 
 
-void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path, 
+void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path,
     set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center, vector<double> &distances) {
     ofstream outFile(output_file_path);
     if (!outFile) {
         cerr<<"Error opening file: "<<output_file_path<<endl;
         return;
+    }
+
+    double total_distance = 0;
+    vector<double> distances_copy;
+    for (int i=0; i<distances.size(); i++) {
+        total_distance += distances[i];
+        distances_copy.push_back(distances[i]);
+    }
+
+    double average_distance = 0;
+    double median_distance = 0;
+    if (distances.size() > 0) {
+        average_distance = total_distance/distances.size();
+        sort(distances_copy.begin(), distances_copy.end());
+        if (distances_copy.size()%2 == 1) {
+            median_distance = distances_copy[distances_copy.size()/2];
+        } else {
+            median_distance = (distances_copy[distances_copy.size()/2] + distances_copy[(distances_copy.size()/2)-1])/2;
+        }
     }
 
     outFile<<"k = "<<k_centers.size()<<"\n";
@@ -199,6 +221,8 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
     outFile<<"time_in_ms = "<<time_in_ms<<"\n";
     outFile<<"max_distance_from_centers = "<<max_distance_from_centers<<"\n";
     outFile<<"max_distance_center = "<<max_distance_center<<"\n";
+    outFile<<"average_distance = "<<average_distance<<"\n";
+    outFile<<"median_distance = "<<median_distance<<"\n";
 
     for (int num : k_centers) {
         outFile << num << '\n';
