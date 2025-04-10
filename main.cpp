@@ -160,7 +160,7 @@ int main() {
                 }
             }
         }
-        break;
+        //break;
     }
 }
 
@@ -190,6 +190,9 @@ double haversine(double lat1, double lon1, double lat2, double lon2) {
 
 void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path,
     set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center, vector<double> &distances) {
+
+    // Output file name format: filename_a<a#>_s<s#>_e<e#>_k<k#>.txt Any name apart from this format will NOT work.
+
     ofstream outFile(output_file_path);
     if (!outFile) {
         cerr<<"Error opening file: "<<output_file_path<<endl;

@@ -6,6 +6,20 @@ app = Flask(__name__)
 
 DATA_DIR = 'outputs'  # folder containing the data files
 
+def trim_file_name(file):
+    file_without_extention = file.split('.')[0]
+    file_name_li = file_without_extention.split("_")
+    if ( len(file_name_li) < 5):
+        return file
+    else:
+        file_name_li = file_name_li[0: len(file_name_li)-4]
+        trimmed_name = ""
+        for w in file_name_li:
+            trimmed_name += w
+            trimmed_name += "_"
+        trimmed_name = trimmed_name[:len(trimmed_name)-1]
+        return trimmed_name
+
 def get_file_list():
     """Returns a sorted list of filenames in the DATA_DIR folder."""
     files = []
@@ -13,7 +27,16 @@ def get_file_list():
         full_path = os.path.join(DATA_DIR, file)
         if os.path.isfile(full_path):
             files.append(file)
+    
     files = sorted(files)
+    
+    trimed_file_names = set()
+    for file in files:
+        trimed_file_names.add(trim_file_name(file))
+    
+    files = list(trimed_file_names)
+    files = sorted(files)
+    
     return files
     file_k_tup_list = []
     for file in files:
@@ -27,7 +50,6 @@ def get_file_list():
     return sorted_files
 
 def parse_file(filename):
-    print("parse_file called")
     """
     Parses the selected file.
     
@@ -94,22 +116,49 @@ def index():
     file_list = get_file_list()
     selected_file = None
     vertices = []
+
+    algorithm = 'mdri'
+    s_value = 'random'
+    e_value = 'random'
+    k_value = '1'
+
     # Process form submission
     if request.method == 'POST':
+        a = '1'
+        s = '1'
+        e = '1'
+        k = '1'
+        if (request.form.get('algorithm') == 'gon'):
+            a = 2
+            algorithm = 'gon'
+        if (request.form.get('s_value') == 'chosen'):
+            s = 2
+            s_value = 'chosen'
+        if (request.form.get('e_value') == 'chosen'):
+            e = 2
+            e_value = 'chosen'
+        k = str(request.form.get('k_value'))
+        k_value = k
         selected_file = request.form.get('filename')
+        selected_file += f"_a{a}_s{s}_e{e}_k{k}.txt"
+
         if selected_file:
             try:
                 k,V,E,execution_time_ms,max_distance_from_centers,max_distance_center, average_distance, median_distance, vertices, edges = parse_file(selected_file)
             except Exception as e:
                 print(f"Error: {e}")
+                k = V = E = execution_time_ms = max_distance_from_centers = max_distance_center = average_distance = median_distance = 0
+                vertices = edges = []
     
     # If no file is chosen, default to the first one in the list (if available)
     if not selected_file and file_list:
-        selected_file = file_list[0]
+        selected_file = file_list[0] + "_a1_s1_e1_k1.txt"
         try:
             k,V,E,execution_time_ms,max_distance_from_centers,max_distance_center, average_distance, median_distance, vertices, edges = parse_file(selected_file)
         except Exception as e:
             print(f"Error: {e}")
+            k = V = E = execution_time_ms = max_distance_from_centers = max_distance_center = average_distance = median_distance = 0
+            vertices = edges = []
 
     # Pass the data to the template as JSON (for easy use in JavaScript)
     data = {"k": k,
@@ -124,9 +173,13 @@ def index():
             "edges": edges}
 
     return render_template('index.html', 
-                           file_list=file_list,
-                           selected_file=selected_file,
-                           data=data)
+                            file_list=file_list,
+                            selected_file=trim_file_name(selected_file),
+                            data=data,
+                            algorithm=algorithm,
+                            s_value=s_value,
+                            e_value=e_value,
+                            k_value=int(k_value) if k_value else None)
 
 if __name__ == '__main__':
     app.run(debug=True)

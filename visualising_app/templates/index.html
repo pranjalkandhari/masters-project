@@ -58,28 +58,34 @@
                     {% endfor %}
                 </select>
 
+
                 <br>
                 <label for="algorithm">Algorithm:</label>
                 <select name="algorithm" id="algorithm">
-                    
+                    <option value="mdri" {% if algorithm == "mdri" %}selected{% endif %}>mdri</option>
+                    <option value="gon" {% if algorithm == "gon" %}selected{% endif %}>gon</option>
                 </select>
-
+            
                 <br>
                 <label for="s_value">Starting node:</label>
                 <select name="s_value" id="s_value">
-                    
+                    <option value="random" {% if s_value == "random" %}selected{% endif %}>random</option>
+                    <option value="chosen" {% if s_value == "chosen" %}selected{% endif %}>chosen</option>
                 </select>
-
+            
                 <br>
                 <label for="e_value">Ending nodes:</label>
                 <select name="e_value" id="e_value">
-                    
+                    <option value="sequential" {% if e_value == "sequential" %}selected{% endif %}>sequential</option>
+                    <option value="chosen" {% if e_value == "chosen" %}selected{% endif %}>chosen</option>
                 </select>
-
+            
                 <br>
                 <label for="k_value">k value:</label>
                 <select name="k_value" id="k_value">
-                    
+                    {% for k in [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000] %}
+                        <option value="{{ k }}" {% if k == k_value %}selected{% endif %}>{{ k }}</option>
+                    {% endfor %}
                 </select>
                 
                 <br>
