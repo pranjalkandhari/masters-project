@@ -76,13 +76,10 @@ set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double>
             //cout<<"distances[v]: "<<distances[v]<<endl;
         }
     }
-    // cout<<"SET S is:"<<endl;
-    // for (int e: S) {
-    //     cout<<e<<" ";
-    // }
-    // cout<<endl;
     return S;
 }
+
+
 
 // Returns a vector with k nodes: k centers.
 set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k) {
