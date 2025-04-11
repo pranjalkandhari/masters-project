@@ -13,7 +13,7 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
 set<int> set_of_a = {1};
 
 // Starting point of the algorithm, 1: random, 2:
-set<int> set_of_s = {1};
+set<int> set_of_s = {1, 2};
 
 // Ending extra node addition. 1: Sequential, 2:
 set<int> set_of_e = {1};

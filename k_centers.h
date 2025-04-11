@@ -43,7 +43,7 @@ void dijkstra(vector<vector<pair<int, double> > > &graph, int src, vector<double
     }
 }
 
-set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double> > > &graph, double r) {
+set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double> > > &graph, double r, bool compute_starting_point = false) {
     // cout<<"r: "<<r<<endl;
     // cout<<"graph.size(): "<<graph.size()<<endl;
     
@@ -59,6 +59,35 @@ set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double>
 
     // Shuffle the vector
     std::shuffle(T_list.begin(), T_list.end(), rng);
+    
+    if (compute_starting_point) {
+        // Logic to find good starting point: Randomly try for a center of the whole graph as a starting point.
+        int dijistra_tries = 3;
+        double min_max_distance = numeric_limits<double>::max();
+        int starting_point = 0;
+        while (dijistra_tries--) {
+            std::uniform_int_distribution<std::size_t> dist(0, T_list.size() - 1);
+            std::size_t random_index = dist(rng);
+            vector<double> start_point_distances(graph.size(), numeric_limits<double>::max());
+            dijkstra(graph, random_index, start_point_distances);
+            double max_distance = 0;
+            for (int i=0; i<start_point_distances.size(); i++) {
+                if (start_point_distances[i] > max_distance) {
+                    max_distance = start_point_distances[i];
+                }
+            }
+            if (max_distance < min_max_distance) {
+                min_max_distance = max_distance;
+                starting_point = random_index;
+            }
+        }
+        // Put the starting point on the start of the T list:
+        T_list[starting_point] = T_list[0];
+        T_list[0] = starting_point;
+        cout<<"****************"<<endl;
+        cout<<"starting_point: "<<starting_point<<endl;
+    }
+    
     vector<double> distances(graph.size(), numeric_limits<double>::max()); // Array of distances
 
     stack<int> T_stack;
@@ -105,7 +134,11 @@ set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a
             cout<<"end: "<<end<<endl;
             cout<<"mid: "<<mid<<endl;
             mid = (start+end)/2;
-            set<int> maximal_distance_r_independent_set = find_maximal_distance_r_independent_set(graph, mid);
+            bool compute_starting_point = false;
+            if (s == 2) {
+                compute_starting_point = true;
+            }
+            set<int> maximal_distance_r_independent_set = find_maximal_distance_r_independent_set(graph, mid, compute_starting_point);
             if (maximal_distance_r_independent_set.size() <= k) {
                 cout<<"maximal_distance_r_independent_set.size(): "<<maximal_distance_r_independent_set.size()<<endl;
                 max_distance_from_k_centers = mid;
