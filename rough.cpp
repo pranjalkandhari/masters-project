@@ -57,100 +57,117 @@ void printDistances(const vector<double> &distances) {
 }
 
 int main() {
+
+    std::vector<double> distances_from_centers = {2.5, 0.9, 4.3, 1.1};
+    std::vector<int> nodes(distances_from_centers.size());
+
+    // Fill with node indices: 0, 1, 2, ...
+    std::iota(nodes.begin(), nodes.end(), 0);
+
+    // Sort nodes based on corresponding distances, descending order
+    std::sort(nodes.begin(), nodes.end(), [&](int a, int b) {
+        return distances_from_centers[a] > distances_from_centers[b];
+    });
+
+    // Print sorted nodes
+    for (int node : nodes) {
+        std::cout << "Node " << node << ": " << distances_from_centers[node] << "\n";
+    }
+
     // Test case 1: Single node, no edges
-    {
-        vector<vector<pair<int, double> > > graph(1);
-        vector<double> distances(1, numeric_limits<double>::infinity());
-        dijkstra(graph, 0, distances);
-        printDistances(distances);
-    }
+    // {
+    //     vector<vector<pair<int, double> > > graph(1);
+    //     vector<double> distances(1, numeric_limits<double>::infinity());
+    //     dijkstra(graph, 0, distances);
+    //     printDistances(distances);
+    // }
 
-    // Test case 2: Two nodes, one edge
-    {
-        vector<vector<pair<int, double> > > graph(2);
-        graph[0].push_back({1, 5.0}); // Edge from 0 to 1 with weight 5.0
-        vector<double> distances(2, numeric_limits<double>::infinity());
-        dijkstra(graph, 0, distances);
-        printDistances(distances);
-    }
+    // // Test case 2: Two nodes, one edge
+    // {
+    //     vector<vector<pair<int, double> > > graph(2);
+    //     graph[0].push_back({1, 5.0}); // Edge from 0 to 1 with weight 5.0
+    //     vector<double> distances(2, numeric_limits<double>::infinity());
+    //     dijkstra(graph, 0, distances);
+    //     printDistances(distances);
+    // }
 
-    // Test case 3: Three nodes, bidirectional edges
-    {
-        vector<vector<pair<int, double> > > graph(3);
-        graph[0].push_back({1, 2.0}); // Edge from 0 to 1 with weight 2.0
-        graph[1].push_back({0, 2.0}); // Edge from 1 to 0 with weight 2.0
-        graph[1].push_back({2, 3.0}); // Edge from 1 to 2 with weight 3.0
-        graph[2].push_back({1, 3.0}); // Edge from 2 to 1 with weight 3.0
-        vector<double> distances(3, numeric_limits<double>::infinity());
-        dijkstra(graph, 0, distances);
-        printDistances(distances);
-    }
+    // // Test case 3: Three nodes, bidirectional edges
+    // {
+    //     vector<vector<pair<int, double> > > graph(3);
+    //     graph[0].push_back({1, 2.0}); // Edge from 0 to 1 with weight 2.0
+    //     graph[1].push_back({0, 2.0}); // Edge from 1 to 0 with weight 2.0
+    //     graph[1].push_back({2, 3.0}); // Edge from 1 to 2 with weight 3.0
+    //     graph[2].push_back({1, 3.0}); // Edge from 2 to 1 with weight 3.0
+    //     vector<double> distances(3, numeric_limits<double>::infinity());
+    //     dijkstra(graph, 0, distances);
+    //     printDistances(distances);
+    // }
 
-    // Test case 4: Disconnected graph
-    {
-        vector<vector<pair<int, double> > > graph(4);
-        graph[0].push_back({1, 1.0});
-        graph[2].push_back({3, 4.0});
-        vector<double> distances(4, numeric_limits<double>::infinity());
-        dijkstra(graph, 0, distances);
-        printDistances(distances);
-    }
+    // // Test case 4: Disconnected graph
+    // {
+    //     vector<vector<pair<int, double> > > graph(4);
+    //     graph[0].push_back({1, 1.0});
+    //     graph[2].push_back({3, 4.0});
+    //     vector<double> distances(4, numeric_limits<double>::infinity());
+    //     dijkstra(graph, 0, distances);
+    //     printDistances(distances);
+    // }
 
-    // Test case 5: Fully connected graph
-    {
-        vector<vector<pair<int, double> > > graph(3);
-        graph[0].push_back({1, 1.0});
-        graph[0].push_back({2, 4.0});
-        graph[1].push_back({0, 1.0});
-        graph[1].push_back({2, 2.0});
-        graph[2].push_back({0, 4.0});
-        graph[2].push_back({1, 2.0});
-        vector<double> distances(3, numeric_limits<double>::infinity());
-        dijkstra(graph, 0, distances);
-        printDistances(distances);
-    }
+    // // Test case 5: Fully connected graph
+    // {
+    //     vector<vector<pair<int, double> > > graph(3);
+    //     graph[0].push_back({1, 1.0});
+    //     graph[0].push_back({2, 4.0});
+    //     graph[1].push_back({0, 1.0});
+    //     graph[1].push_back({2, 2.0});
+    //     graph[2].push_back({0, 4.0});
+    //     graph[2].push_back({1, 2.0});
+    //     vector<double> distances(3, numeric_limits<double>::infinity());
+    //     dijkstra(graph, 0, distances);
+    //     printDistances(distances);
+    // }
 
-    // Test case 6: Large weights
-    {
-        vector<vector<pair<int, double> > > graph(3);
-        graph[0].push_back({1, 100000.0});
-        graph[1].push_back({2, 500000.0});
-        vector<double> distances(3, numeric_limits<double>::infinity());
-        dijkstra(graph, 0, distances);
-        printDistances(distances);
-    }
+    // // Test case 6: Large weights
+    // {
+    //     vector<vector<pair<int, double> > > graph(3);
+    //     graph[0].push_back({1, 100000.0});
+    //     graph[1].push_back({2, 500000.0});
+    //     vector<double> distances(3, numeric_limits<double>::infinity());
+    //     dijkstra(graph, 0, distances);
+    //     printDistances(distances);
+    // }
 
-    // Test case 8: No edges
-    {
-        vector<vector<pair<int, double> > > graph(5); // 5 nodes, no edges
-        vector<double> distances(5, numeric_limits<double>::infinity());
-        dijkstra(graph, 0, distances);
-        printDistances(distances);
-    }
+    // // Test case 8: No edges
+    // {
+    //     vector<vector<pair<int, double> > > graph(5); // 5 nodes, no edges
+    //     vector<double> distances(5, numeric_limits<double>::infinity());
+    //     dijkstra(graph, 0, distances);
+    //     printDistances(distances);
+    // }
 
-    // Test case 9: Single path
-    {
-        vector<vector<pair<int, double> > > graph(4);
-        graph[0].push_back({1, 1.0});
-        graph[1].push_back({2, 2.0});
-        graph[2].push_back({3, 3.0});
-        vector<double> distances(4, numeric_limits<double>::infinity());
-        dijkstra(graph, 0, distances);
-        printDistances(distances);
-    }
+    // // Test case 9: Single path
+    // {
+    //     vector<vector<pair<int, double> > > graph(4);
+    //     graph[0].push_back({1, 1.0});
+    //     graph[1].push_back({2, 2.0});
+    //     graph[2].push_back({3, 3.0});
+    //     vector<double> distances(4, numeric_limits<double>::infinity());
+    //     dijkstra(graph, 0, distances);
+    //     printDistances(distances);
+    // }
 
-    // Test case 10: Multiple paths to the same node
-    {
-        vector<vector<pair<int, double> > > graph(4);
-        graph[0].push_back({1, 1.0});
-        graph[0].push_back({2, 5.0});
-        graph[1].push_back({2, 1.0});
-        graph[2].push_back({3, 2.0});
-        graph[1].push_back({3, 4.0});
-        vector<double> distances(4, numeric_limits<double>::infinity());
-        dijkstra(graph, 0, distances);
-        printDistances(distances);
-    }
+    // // Test case 10: Multiple paths to the same node
+    // {
+    //     vector<vector<pair<int, double> > > graph(4);
+    //     graph[0].push_back({1, 1.0});
+    //     graph[0].push_back({2, 5.0});
+    //     graph[1].push_back({2, 1.0});
+    //     graph[2].push_back({3, 2.0});
+    //     graph[1].push_back({3, 4.0});
+    //     vector<double> distances(4, numeric_limits<double>::infinity());
+    //     dijkstra(graph, 0, distances);
+    //     printDistances(distances);
+    // }
 
     // auto cmp = [](const pair<int, double>& a, const pair<int, double>& b) {
     //     return a.second > b.second;

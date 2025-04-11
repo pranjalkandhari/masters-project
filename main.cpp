@@ -16,7 +16,7 @@ set<int> set_of_a = {1};
 set<int> set_of_s = {1, 2};
 
 // Ending extra node addition. 1: Sequential, 2:
-set<int> set_of_e = {1};
+set<int> set_of_e = {1, 2};
 
 // Set of k values
 set<int> set_of_k = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000};
