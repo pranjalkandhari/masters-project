@@ -180,6 +180,8 @@ set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a
         }
         
         return k_centers;
+    } else if (a == 2) {
+        // Gonzalez's ALgorithm
     }
     return set<int>(); // This is a placeholder. We can add more algorithms here.
 }

@@ -10,7 +10,7 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
     set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center, vector<double> &distances);
 
 // Algorithms, 1: mdri, 2: Gonzalez algorithm
-set<int> set_of_a = {1};
+set<int> set_of_a = {2};
 
 // Starting point of the algorithm, 1: random, 2:
 set<int> set_of_s = {1, 2};
