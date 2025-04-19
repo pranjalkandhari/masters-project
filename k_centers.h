@@ -84,8 +84,8 @@ set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double>
         // Put the starting point on the start of the T list:
         T_list[starting_point] = T_list[0];
         T_list[0] = starting_point;
-        cout<<"****************"<<endl;
-        cout<<"starting_point: "<<starting_point<<endl;
+        // cout<<"****************"<<endl;
+        // cout<<"starting_point: "<<starting_point<<endl;
     }
     
     vector<double> distances(graph.size(), numeric_limits<double>::max()); // Array of distances
@@ -130,9 +130,9 @@ set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a
         set<int> k_centers;
         double max_distance_from_k_centers = -1;
         while(start<=end) {
-            cout<<"start: "<<start<<endl;
-            cout<<"end: "<<end<<endl;
-            cout<<"mid: "<<mid<<endl;
+            // cout<<"start: "<<start<<endl;
+            // cout<<"end: "<<end<<endl;
+            // cout<<"mid: "<<mid<<endl;
             mid = (start+end)/2;
             bool compute_starting_point = false;
             if (s == 2) {
@@ -140,16 +140,16 @@ set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a
             }
             set<int> maximal_distance_r_independent_set = find_maximal_distance_r_independent_set(graph, mid, compute_starting_point);
             if (maximal_distance_r_independent_set.size() <= k) {
-                cout<<"maximal_distance_r_independent_set.size(): "<<maximal_distance_r_independent_set.size()<<endl;
+                //cout<<"maximal_distance_r_independent_set.size(): "<<maximal_distance_r_independent_set.size()<<endl;
                 max_distance_from_k_centers = mid;
                 k_centers = maximal_distance_r_independent_set;
                 end = mid - 1;
             } else {
                 start = mid + 1;
             }
-            cout<<"-----"<<endl;
+            //cout<<"-----"<<endl;
         }
-        cout<<"Best (minimized) maximum distance from k centers is: "<<max_distance_from_k_centers<<endl;
+        //cout<<"Best (minimized) maximum distance from k centers is: "<<max_distance_from_k_centers<<endl;
         // If the set is smaller than k. We add extra elements. If can only improve the answer.
         if (e == 1) {
             // Here we just add the numbers sequencially

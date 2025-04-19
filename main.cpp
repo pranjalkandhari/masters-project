@@ -7,10 +7,11 @@ using namespace std;
 double haversine(double lat1, double lon1, double lat2, double lon2);
 
 void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path, 
-    set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center, vector<double> &distances);
+    set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center, vector<double> &distances,
+    bool generate_only_meta_data = false, string meta_data_file_name = "");
 
 // Algorithms, 1: mdri, 2: Gonzalez algorithm
-set<int> set_of_a = {2};
+set<int> set_of_a = {1};
 
 // Starting point of the algorithm, 1: random, 2:
 set<int> set_of_s = {1, 2};
@@ -20,6 +21,8 @@ set<int> set_of_e = {1, 2};
 
 // Set of k values
 set<int> set_of_k = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000};
+
+int NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS = 10;
 
 string VISUALIZING_APP_OUTPUTS_PATH = "visualising_app/outputs/";
 
@@ -107,32 +110,57 @@ int main() {
                         // Now our graph and vertex_coordinate_map are ready.
                         
                         // Calling find_k_centers with execution time calculation:
-                        auto start = chrono::high_resolution_clock::now();
-                        
-                        set<int> k_centers = find_k_centers(graph, k, a, s, e);
-                        
-                        auto end = chrono::high_resolution_clock::now();
-                        auto duration = chrono::duration_cast<chrono::milliseconds>(end - start);
-                        cout<<"Execution time: "<<duration.count()<<" ms."<<endl;
-            
+                        set<int> k_centers;
                         double max_distance = -1;
                         int max_distance_center = -1;
-            
+                        chrono::milliseconds duration;
                         vector<double> distances(graph.size(), numeric_limits<double>::max());
-                        if (FIND_MAX_DISTANCE) {
-                            for (int center: k_centers) {
-                                dijkstra(graph, center, distances);
-                            }
-                            for (int i=0; i<distances.size(); i++) {
-                                if (distances[i] > max_distance) {
-                                    max_distance = distances[i];
-                                    max_distance_center = i;
+                        
+                        double minimum_max_distance = numeric_limits<double>::max();
+                        double avg_max_distance = 0;
+                        
+                        for (int random_call_index=1; random_call_index<=NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS; random_call_index++) {
+                            
+                            auto start = chrono::high_resolution_clock::now();
+                            set<int> local_k_centers = find_k_centers(graph, k, a, s, e);
+                            //cout<<"local_k_centers.size(): "<<local_k_centers.size()<<endl;
+                            auto end = chrono::high_resolution_clock::now();
+                            chrono::milliseconds local_duration = chrono::duration_cast<chrono::milliseconds>(end - start);
+                            //cout<<"Execution time: "<<local_duration.count()<<" ms."<<endl;
+                
+                            vector<double> local_distances(graph.size(), numeric_limits<double>::max());
+                            double local_max_distance = -1;
+                            int local_max_distance_center = -1;
+                            if (FIND_MAX_DISTANCE) {
+                                for (int center: local_k_centers) {
+                                    dijkstra(graph, center, local_distances);
                                 }
+                                for (int i=0; i<local_distances.size(); i++) {
+                                    if (local_distances[i] > local_max_distance) {
+                                        local_max_distance = local_distances[i];
+                                        local_max_distance_center = i;
+                                    }
+                                }
+                                
                             }
-                            cout<<"max_distance: "<<max_distance<<endl;
-                            cout<<"max_distance_center: "<<max_distance_center<<endl;
+
+                            // No we have local_max_distance:
+                            if (local_max_distance < minimum_max_distance) {
+                                minimum_max_distance = local_max_distance;
+                                k_centers = local_k_centers;
+                                max_distance = minimum_max_distance;
+                                max_distance_center = local_max_distance_center;
+                                distances = local_distances;
+                                duration = local_duration;
+                            }
+
+                            avg_max_distance += local_max_distance;
                         }
                         
+                        avg_max_distance /= NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS;
+                        cout<<"max_distance: "<<max_distance<<endl;
+                        cout<<"max_distance_center: "<<max_distance_center<<endl;
+                        cout<<"avg_max_distance: "<<avg_max_distance<<endl;
                         string filename = file;
                         string extension = "";
                         string new_file_name = "";
@@ -160,7 +188,7 @@ int main() {
                 }
             }
         }
-        //break;
+        break;
     }
 }
 
@@ -189,7 +217,8 @@ double haversine(double lat1, double lon1, double lat2, double lon2) {
 
 
 void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path,
-    set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center, vector<double> &distances) {
+    set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center, vector<double> &distances,
+    bool generate_only_meta_data, string meta_data_file_name) {
 
     // Output file name format: filename_a<a#>_s<s#>_e<e#>_k<k#>.txt Any name apart from this format will NOT work.
 
@@ -218,6 +247,10 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
         }
     }
 
+    if (generate_only_meta_data) {
+        outFile<<"file = "<<meta_data_file_name<<"\n";
+    }
+
     outFile<<"k = "<<k_centers.size()<<"\n";
     outFile<<"V = "<<vertex_coordinate_map.size()<<"\n";
     outFile<<"E = "<<edge_list.size()<<"\n";
@@ -226,6 +259,13 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
     outFile<<"max_distance_center = "<<max_distance_center<<"\n";
     outFile<<"average_distance = "<<average_distance<<"\n";
     outFile<<"median_distance = "<<median_distance<<"\n";
+
+    if (generate_only_meta_data) {
+        outFile<<"==========================\n";
+        outFile.close();
+        return;
+    }
+    
 
     for (int num : k_centers) {
         outFile << num << '\n';
