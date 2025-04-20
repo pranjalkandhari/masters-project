@@ -54,85 +54,173 @@ int main() {
     for (string file: graph_files) {
         for (int a: set_of_a) {
             for (int s: set_of_s) {
-                for (int e: set_of_e) {
-                    for (int k: set_of_k) {
-                        cout<<"k: "<<k<<endl;
-                        // Running the algorithm for 1 graph.
-                        // Input:
-                        string file_path = path + file;
-                        cout<<"file: "<<file<<endl;
-                        freopen(file_path.c_str(), "r", stdin);
-                        int V,E;
-                        cin>>V>>E;
-                        if (V <=k ) {
-                            continue;
+                for (int k: set_of_k) {
+                    cout<<"k: "<<k<<endl;
+                    // Running the algorithm for 1 graph.
+                    // Input:
+                    string file_path = path + file;
+                    cout<<"file: "<<file<<endl;
+                    freopen(file_path.c_str(), "r", stdin);
+                    int V,E;
+                    cin>>V>>E;
+                    if (V <=k ) {
+                        continue;
+                    }
+                    cout<<"V: "<<V<<endl;
+                    cout<<"E: "<<E<<endl;
+                    map<int, pair<double, double> > vertex_coordinate_map;
+                    // Inputing the vertices with their coordinates
+                    for (int i=0; i<V; i++) {
+                        int id;
+                        double latitude, longitude;
+                        cin>>id>>latitude>>longitude;
+                        vertex_coordinate_map[id] = make_pair(latitude, longitude);
+                    }
+        
+                    // Inputing the edges:
+                    vector<vector<pair<int,double> > > graph(V, vector<pair<int,double> >());
+                    set<pair<int, int> > edge_list;
+                    for (int i=0; i<E; i++) {
+                        int a,b;
+                        cin>>a>>b;
+        
+                        double lat1 = vertex_coordinate_map[a].first;
+                        double lon1 = vertex_coordinate_map[a].second;
+                        double lat2 = vertex_coordinate_map[b].first;
+                        double lon2 = vertex_coordinate_map[b].second;
+        
+                        // Weight is the Euclidean distance between 2 points.
+                        double weight = haversine(lat1, lon1, lat2, lon2); // Distance in kilometers.
+                        weight *= 1000;
+                        
+                        graph[a].push_back(make_pair(b, weight));
+                        graph[b].push_back(make_pair(a, weight));
+                        
+                        // Ordering a and b and adding edge to the edge list:
+                        if (a > b) {
+                            int temp = a;
+                            a = b;
+                            b = temp;
                         }
-                        cout<<"V: "<<V<<endl;
-                        cout<<"E: "<<E<<endl;
-                        map<int, pair<double, double> > vertex_coordinate_map;
-                        // Inputing the vertices with their coordinates
-                        for (int i=0; i<V; i++) {
-                            int id;
-                            double latitude, longitude;
-                            cin>>id>>latitude>>longitude;
-                            vertex_coordinate_map[id] = make_pair(latitude, longitude);
+                        edge_list.insert(make_pair(a,b));
+                    }
+        
+                    // Now our graph and vertex_coordinate_map are ready.
+                    
+                    // Calling find_k_centers with execution time calculation:
+                    set<int> k_centers;
+                    double max_distance = -1;
+                    int max_distance_center = -1;
+                    chrono::milliseconds duration;
+                    vector<double> distances(graph.size(), numeric_limits<double>::max());
+                    
+                    double minimum_max_distance = numeric_limits<double>::max();
+                    double avg_max_distance = 0;
+                    
+                    for (int random_call_index=1; random_call_index<=NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS; random_call_index++) {
+                        
+                        auto start = chrono::high_resolution_clock::now();
+                        set<int> local_original_k_centers = find_k_centers(graph, k, a, s);
+                        set<int> local_k_centers = local_original_k_centers;
+                        for (int i=0; i<graph.size() && local_k_centers.size()<k; i++) {
+                            local_k_centers.insert(i);
                         }
+                        //cout<<"local_k_centers.size(): "<<local_k_centers.size()<<endl;
+                        auto end = chrono::high_resolution_clock::now();
+                        chrono::milliseconds local_duration = chrono::duration_cast<chrono::milliseconds>(end - start);
+                        //cout<<"Execution time: "<<local_duration.count()<<" ms."<<endl;
             
-                        // Inputing the edges:
-                        vector<vector<pair<int,double> > > graph(V, vector<pair<int,double> >());
-                        set<pair<int, int> > edge_list;
-                        for (int i=0; i<E; i++) {
-                            int a,b;
-                            cin>>a>>b;
-            
-                            double lat1 = vertex_coordinate_map[a].first;
-                            double lon1 = vertex_coordinate_map[a].second;
-                            double lat2 = vertex_coordinate_map[b].first;
-                            double lon2 = vertex_coordinate_map[b].second;
-            
-                            // Weight is the Euclidean distance between 2 points.
-                            double weight = haversine(lat1, lon1, lat2, lon2); // Distance in kilometers.
-                            weight *= 1000;
-                            //cout<<"weight: "<<weight<<endl;
-                            
-                            graph[a].push_back(make_pair(b, weight));
-                            graph[b].push_back(make_pair(a, weight));
-                            
-                            // Ordering a and b and adding edge to the edge list:
-                            if (a > b) {
-                                int temp = a;
-                                a = b;
-                                b = temp;
+                        vector<double> local_distances(graph.size(), numeric_limits<double>::max());
+                        double local_max_distance = -1;
+                        int local_max_distance_center = -1;
+                        if (FIND_MAX_DISTANCE) {
+                            for (int center: local_k_centers) {
+                                dijkstra(graph, center, local_distances);
                             }
-                            edge_list.insert(make_pair(a,b));
+                            for (int i=0; i<local_distances.size(); i++) {
+                                if (local_distances[i] > local_max_distance) {
+                                    local_max_distance = local_distances[i];
+                                    local_max_distance_center = i;
+                                }
+                            }
                         }
-            
-                        // Now our graph and vertex_coordinate_map are ready.
-                        
-                        // Calling find_k_centers with execution time calculation:
-                        set<int> k_centers;
-                        double max_distance = -1;
-                        int max_distance_center = -1;
-                        chrono::milliseconds duration;
-                        vector<double> distances(graph.size(), numeric_limits<double>::max());
-                        
-                        double minimum_max_distance = numeric_limits<double>::max();
-                        double avg_max_distance = 0;
-                        
-                        for (int random_call_index=1; random_call_index<=NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS; random_call_index++) {
+
+                        // No we have local_max_distance:
+                        if (local_max_distance < minimum_max_distance) {
+                            minimum_max_distance = local_max_distance;
+                            k_centers = local_original_k_centers;
+                            max_distance = minimum_max_distance;
+                            max_distance_center = local_max_distance_center;
+                            distances = local_distances;
+                            duration = local_duration;
+                        }
+                        avg_max_distance += local_max_distance;
+                    }
+                    
+                    avg_max_distance /= NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS;
+                    cout<<"max_distance: "<<max_distance<<endl;
+                    cout<<"max_distance_center: "<<max_distance_center<<endl;
+                    cout<<"avg_max_distance: "<<avg_max_distance<<endl;
+                    string filename = file;
+                    string extension = "";
+                    string new_file_name = "";
+                    size_t last_dot = filename.find_last_of('.');
+        
+                    if (last_dot != std::string::npos) {
+                        new_file_name = filename.substr(0, last_dot);
+                        extension = filename.substr(last_dot, filename.size());
+                    }
+
+                    set<int> original_k_centers = k_centers;
+                    string original_new_file_name = new_file_name;
+
+                    for (int e: set_of_e) {
+                        k_centers = original_k_centers;
+                        new_file_name = original_new_file_name;
+                        new_file_name = new_file_name + 
+                        "_a" + to_string(a) +  
+                        "_s" + to_string(s) + 
+                        "_e" + to_string(e) + 
+                        "_k" + to_string(k)
+                        + extension;
+
+                        if (e == 1) {
+                            // Here we just add the numbers sequencially
+                            for (int i=0; i<graph.size() && k_centers.size()<k; i++) {
+                                k_centers.insert(i);
+                            }
+                            generate_output_file(vertex_coordinate_map, k_centers, VISUALIZING_APP_OUTPUTS_PATH + new_file_name, edge_list, duration.count(), 
+                            max_distance, max_distance_center, distances);
+                        } 
+                        else if (e == 2 && k_centers.size() < k) {
+                            // Here we use the remaining nodes with in the order of distances (highest to lowest) from the centers
+                            cout<<"new_file_name: "<<new_file_name<<endl;
+                            vector<double> distances_from_centers(graph.size(), numeric_limits<double>::max());
+                            for (int center: k_centers) {
+                                dijkstra(graph, center, distances_from_centers);
+                            }
                             
-                            auto start = chrono::high_resolution_clock::now();
-                            set<int> local_k_centers = find_k_centers(graph, k, a, s, e);
-                            //cout<<"local_k_centers.size(): "<<local_k_centers.size()<<endl;
-                            auto end = chrono::high_resolution_clock::now();
-                            chrono::milliseconds local_duration = chrono::duration_cast<chrono::milliseconds>(end - start);
-                            //cout<<"Execution time: "<<local_duration.count()<<" ms."<<endl;
+                            // Now we have our vector with distances from the center.
+                            // We sort the nodes on the basis of distance in decending order
+                            std::vector<int> nodes(distances_from_centers.size());
+                            // Fill with node indices: 0, 1, 2, ...
+                            std::iota(nodes.begin(), nodes.end(), 0);
+                            // Sort nodes based on corresponding distances, descending order
+                            std::sort(nodes.begin(), nodes.end(), [&](int a, int b) {
+                                return distances_from_centers[a] > distances_from_centers[b];
+                            });
                 
+                            // Now we fill our k_centers with the nodes in decending order of distance:
+                            for (int i=0; i<nodes.size() && k_centers.size()<k; i++) {
+                                k_centers.insert(nodes[i]);
+                            }
+
+                            // Finding max distance with choosen end points:
                             vector<double> local_distances(graph.size(), numeric_limits<double>::max());
                             double local_max_distance = -1;
                             int local_max_distance_center = -1;
                             if (FIND_MAX_DISTANCE) {
-                                for (int center: local_k_centers) {
+                                for (int center: k_centers) {
                                     dijkstra(graph, center, local_distances);
                                 }
                                 for (int i=0; i<local_distances.size(); i++) {
@@ -141,50 +229,12 @@ int main() {
                                         local_max_distance_center = i;
                                     }
                                 }
-                                
                             }
-
-                            // No we have local_max_distance:
-                            if (local_max_distance < minimum_max_distance) {
-                                minimum_max_distance = local_max_distance;
-                                k_centers = local_k_centers;
-                                max_distance = minimum_max_distance;
-                                max_distance_center = local_max_distance_center;
-                                distances = local_distances;
-                                duration = local_duration;
-                            }
-
-                            avg_max_distance += local_max_distance;
+                            generate_output_file(vertex_coordinate_map, k_centers, VISUALIZING_APP_OUTPUTS_PATH + new_file_name, edge_list, duration.count(), 
+                            local_max_distance, local_max_distance_center, local_distances);
                         }
-                        
-                        avg_max_distance /= NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS;
-                        cout<<"max_distance: "<<max_distance<<endl;
-                        cout<<"max_distance_center: "<<max_distance_center<<endl;
-                        cout<<"avg_max_distance: "<<avg_max_distance<<endl;
-                        string filename = file;
-                        string extension = "";
-                        string new_file_name = "";
-                        size_t last_dot = filename.find_last_of('.');
-            
-                        if (last_dot != std::string::npos) {
-                            new_file_name = filename.substr(0, last_dot);
-                            extension = filename.substr(last_dot, filename.size());
-                        }
-            
-                        new_file_name = new_file_name + 
-                        "_a" + to_string(a) + 
-                        "_s" + to_string(s) + 
-                        "_e" + to_string(e) + 
-                        "_k" + to_string(k) 
-                        + extension;
-            
-                        generate_output_file(vertex_coordinate_map, k_centers, path + "outputs/" + new_file_name, edge_list, duration.count(), 
-                        max_distance, max_distance_center, distances);
-                        generate_output_file(vertex_coordinate_map, k_centers, VISUALIZING_APP_OUTPUTS_PATH + new_file_name, edge_list, duration.count(), 
-                        max_distance, max_distance_center, distances);
-            
-                        cout<<"==============================="<<endl;
                     }
+                    cout<<"==============================="<<endl;
                 }
             }
         }

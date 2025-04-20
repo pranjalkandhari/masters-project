@@ -110,7 +110,7 @@ set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double>
 
 
 // Returns a vector with k nodes: k centers.
-set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a, int s, int e) {
+set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a, int s) {
     // cout<<"find_k_centers"<<endl;
     if (k == 0) {
         return set<int>();
@@ -149,37 +149,8 @@ set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a
             }
             //cout<<"-----"<<endl;
         }
-        //cout<<"Best (minimized) maximum distance from k centers is: "<<max_distance_from_k_centers<<endl;
-        // If the set is smaller than k. We add extra elements. If can only improve the answer.
-        if (e == 1) {
-            // Here we just add the numbers sequencially
-            for (int i=0; i<graph.size() && k_centers.size()<k; i++) {
-                k_centers.insert(i);
-            }
-        } else if (e == 2 && k_centers.size() < k) {
-            // Here we use the remaining nodes with in the order of distances (highest to lowest) from the centers
-            vector<double> distances_from_centers(graph.size(), numeric_limits<double>::max());
-            for (int center: k_centers) {
-                dijkstra(graph, center, distances_from_centers);
-            }
-            
-            // Now we have our vector with distances from the center.
-            // We sort the nodes on the basis of distance in decending order
-            std::vector<int> nodes(distances_from_centers.size());
-            // Fill with node indices: 0, 1, 2, ...
-            std::iota(nodes.begin(), nodes.end(), 0);
-            // Sort nodes based on corresponding distances, descending order
-            std::sort(nodes.begin(), nodes.end(), [&](int a, int b) {
-                return distances_from_centers[a] > distances_from_centers[b];
-            });
-
-            // Now we fill our k_centers with the nodes in decending order of distance:
-            for (int i=0; i<nodes.size() && k_centers.size()<k; i++) {
-                k_centers.insert(nodes[i]);
-            }
-        }
-        
         return k_centers;
+    
     } else if (a == 2) {
         // Gonzalez's ALgorithm
     }
