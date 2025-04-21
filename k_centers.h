@@ -109,6 +109,43 @@ set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double>
 }
 
 
+set<int> k_centers_using_mdri(vector<vector<pair<int, double> > > &graph, int k, int s) {
+    // Finding k centers using maximal distance-r independent set:
+    // Using binary search:
+    double start = 0;
+    double end = 13000; // Diameter of earth for max distance in Kilometers.
+    double mid = (start+end)/2;
+    set<int> k_centers;
+    double max_distance_from_k_centers = -1;
+    while(start<=end) {
+        // cout<<"start: "<<start<<endl;
+        // cout<<"end: "<<end<<endl;
+        // cout<<"mid: "<<mid<<endl;
+        mid = (start+end)/2;
+        bool compute_starting_point = false;
+        if (s == 2) {
+            compute_starting_point = true;
+        }
+        set<int> maximal_distance_r_independent_set = find_maximal_distance_r_independent_set(graph, mid, compute_starting_point);
+        if (maximal_distance_r_independent_set.size() <= k) {
+            //cout<<"maximal_distance_r_independent_set.size(): "<<maximal_distance_r_independent_set.size()<<endl;
+            max_distance_from_k_centers = mid;
+            k_centers = maximal_distance_r_independent_set;
+            end = mid - 1;
+        } else {
+            start = mid + 1;
+        }
+        //cout<<"-----"<<endl;
+    }
+    return k_centers;
+}
+
+
+set<int> gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, int s) {
+    // Finding k centers using Gonzalez's ALgorithm:
+    return set<int>();
+}
+
 // Returns a vector with k nodes: k centers.
 set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a, int s) {
     // cout<<"find_k_centers"<<endl;
@@ -122,37 +159,9 @@ set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a
     }
 
     if (a == 1) {
-        // Finding k centers using maximal distance-r independent set:
-        // Using binary search:
-        double start = 0;
-        double end = 13000; // Diameter of earth for max distance in Kilometers.
-        double mid = (start+end)/2;
-        set<int> k_centers;
-        double max_distance_from_k_centers = -1;
-        while(start<=end) {
-            // cout<<"start: "<<start<<endl;
-            // cout<<"end: "<<end<<endl;
-            // cout<<"mid: "<<mid<<endl;
-            mid = (start+end)/2;
-            bool compute_starting_point = false;
-            if (s == 2) {
-                compute_starting_point = true;
-            }
-            set<int> maximal_distance_r_independent_set = find_maximal_distance_r_independent_set(graph, mid, compute_starting_point);
-            if (maximal_distance_r_independent_set.size() <= k) {
-                //cout<<"maximal_distance_r_independent_set.size(): "<<maximal_distance_r_independent_set.size()<<endl;
-                max_distance_from_k_centers = mid;
-                k_centers = maximal_distance_r_independent_set;
-                end = mid - 1;
-            } else {
-                start = mid + 1;
-            }
-            //cout<<"-----"<<endl;
-        }
-        return k_centers;
-    
+        return k_centers_using_mdri(graph, k, s);
     } else if (a == 2) {
-        // Gonzalez's ALgorithm
+        return gonzalez_algorithm(graph, k, s);
     }
-    return set<int>(); // This is a placeholder. We can add more algorithms here.
+    return set<int>();
 }
