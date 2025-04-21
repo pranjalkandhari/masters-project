@@ -10,25 +10,7 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
     set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center, vector<double> &distances,
     bool generate_only_meta_data = false, string meta_data_file_name = "");
 
-pair<double, double> find_average_and_median_distance(vector<double> local_distances) {
-    double local_average_distance = 0;
-    double local_median_distance = 0;
-    vector<double> local_distances_copy = local_distances;
-    double local_total_distance = 0;
-    for (double distance: local_distances) {
-        local_total_distance +=distance;
-    }
-    if (local_distances.size() > 0) {
-        local_average_distance = local_total_distance/local_distances.size();
-        sort(local_distances_copy.begin(), local_distances_copy.end());
-        if (local_distances_copy.size()%2 == 1) {
-            local_median_distance = local_distances_copy[local_distances_copy.size()/2];
-        } else {
-            local_median_distance = (local_distances_copy[local_distances_copy.size()/2] + local_distances_copy[(local_distances_copy.size()/2)-1])/2;
-        }
-    }
-    return make_pair(local_average_distance, local_median_distance);
-}
+pair<double, double> find_average_and_median_distance(vector<double> local_distances);
 
 // Algorithms, 1: mdri, 2: Gonzalez algorithm
 set<int> set_of_a = {1};
@@ -303,7 +285,7 @@ int main() {
                 }
             }
         }
-        //break;
+        break;
     }
 }
 
@@ -397,4 +379,25 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
     }
 
     outFile.close();
+}
+
+
+pair<double, double> find_average_and_median_distance(vector<double> local_distances) {
+    double local_average_distance = 0;
+    double local_median_distance = 0;
+    vector<double> local_distances_copy = local_distances;
+    double local_total_distance = 0;
+    for (double distance: local_distances) {
+        local_total_distance +=distance;
+    }
+    if (local_distances.size() > 0) {
+        local_average_distance = local_total_distance/local_distances.size();
+        sort(local_distances_copy.begin(), local_distances_copy.end());
+        if (local_distances_copy.size()%2 == 1) {
+            local_median_distance = local_distances_copy[local_distances_copy.size()/2];
+        } else {
+            local_median_distance = (local_distances_copy[local_distances_copy.size()/2] + local_distances_copy[(local_distances_copy.size()/2)-1])/2;
+        }
+    }
+    return make_pair(local_average_distance, local_median_distance);
 }
