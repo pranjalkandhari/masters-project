@@ -44,8 +44,6 @@ void dijkstra(vector<vector<pair<int, double> > > &graph, int src, vector<double
 }
 
 set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double> > > &graph, double r, bool compute_starting_point = false) {
-    // cout<<"r: "<<r<<endl;
-    // cout<<"graph.size(): "<<graph.size()<<endl;
     
     set<int> S; // The distance-r independent set
     
@@ -84,8 +82,6 @@ set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double>
         // Put the starting point on the start of the T list:
         T_list[starting_point] = T_list[0];
         T_list[0] = starting_point;
-        // cout<<"****************"<<endl;
-        // cout<<"starting_point: "<<starting_point<<endl;
     }
     
     vector<double> distances(graph.size(), numeric_limits<double>::max()); // Array of distances
@@ -118,9 +114,6 @@ set<int> k_centers_using_mdri(vector<vector<pair<int, double> > > &graph, int k,
     set<int> k_centers;
     double max_distance_from_k_centers = -1;
     while(start<=end) {
-        // cout<<"start: "<<start<<endl;
-        // cout<<"end: "<<end<<endl;
-        // cout<<"mid: "<<mid<<endl;
         mid = (start+end)/2;
         bool compute_starting_point = false;
         if (s == 2) {
@@ -128,14 +121,12 @@ set<int> k_centers_using_mdri(vector<vector<pair<int, double> > > &graph, int k,
         }
         set<int> maximal_distance_r_independent_set = find_maximal_distance_r_independent_set(graph, mid, compute_starting_point);
         if (maximal_distance_r_independent_set.size() <= k) {
-            //cout<<"maximal_distance_r_independent_set.size(): "<<maximal_distance_r_independent_set.size()<<endl;
             max_distance_from_k_centers = mid;
             k_centers = maximal_distance_r_independent_set;
             end = mid - 1;
         } else {
             start = mid + 1;
         }
-        //cout<<"-----"<<endl;
     }
     return k_centers;
 }
@@ -143,7 +134,62 @@ set<int> k_centers_using_mdri(vector<vector<pair<int, double> > > &graph, int k,
 
 set<int> gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, int s) {
     // Finding k centers using Gonzalez's ALgorithm:
-    return set<int>();
+    int starting_point = 0;
+
+    // Random number generation setup:
+    random_device rd;  // Seed source
+    mt19937 gen(rd()); // Mersenne Twister RNG
+    uniform_int_distribution<> dist(0, graph.size() - 1);
+
+    if (s == 1) {
+        // Using radnom index.
+        starting_point = dist(gen);
+    } else if (s == 2) {
+        // Finding a good starting point: a good center:
+        int dijistra_tries = 3;
+        double min_max_distance = numeric_limits<double>::max();
+        while (dijistra_tries--) {
+            int random_index = dist(gen);
+            vector<double> start_point_distances(graph.size(), numeric_limits<double>::max());
+            dijkstra(graph, random_index, start_point_distances);
+            double max_distance = 0;
+            for (int i=0; i<start_point_distances.size(); i++) {
+                if (start_point_distances[i] > max_distance) {
+                    max_distance = start_point_distances[i];
+                }
+            }
+            if (max_distance < min_max_distance) {
+                min_max_distance = max_distance;
+                starting_point = random_index;
+            }
+        }
+    }
+
+    // Adding starting node to k_centers:
+    set<int> k_centers;
+    vector<double> distances(graph.size(), numeric_limits<double>::max()); // Array of distances
+    
+    int new_center = starting_point;
+    while (k_centers.size() < k) {
+        k_centers.insert(new_center);
+        dijkstra(graph, new_center, distances);
+        // Finding max distance node for new center:
+        double max_distance = -1;
+        int furthest_node = -1;
+        for (int i=0; i<distances.size(); i++) {
+            if (distances[i] > max_distance) {
+                max_distance = distances[i];
+                furthest_node = i;
+            }
+        }
+        if (furthest_node == -1 || furthest_node == new_center) {
+            cout<<"**********************"<<endl;
+            cout<<"furthest_node: "<<furthest_node<<endl;
+            cout<<"new_center: "<<new_center<<endl;
+        }
+        new_center = furthest_node;
+    }
+    return k_centers;
 }
 
 // Returns a vector with k nodes: k centers.

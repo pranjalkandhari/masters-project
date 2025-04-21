@@ -13,7 +13,7 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
 pair<double, double> find_average_and_median_distance(vector<double> local_distances);
 
 // Algorithms, 1: mdri, 2: Gonzalez algorithm
-set<int> set_of_a = {1};
+set<int> set_of_a = {2};
 
 // Starting point of the algorithm, 1: random, 2:
 set<int> set_of_s = {1, 2};
@@ -223,7 +223,7 @@ int main() {
                             generate_output_file(vertex_coordinate_map, k_centers, VISUALIZING_APP_OUTPUTS_PATH + new_file_name, edge_list, duration.count(), 
                             max_distance, max_distance_center, distances);
                         }
-                        else if (e == 2 && k_centers.size() < k) {
+                        else if (a == 1 && e == 2 && k_centers.size() < k) {
                             // Here we use the remaining nodes with in the order of distances (highest to lowest) from the centers
                             cout<<"new_file_name: "<<new_file_name<<endl;
                             vector<double> distances_from_centers(graph.size(), numeric_limits<double>::max());
