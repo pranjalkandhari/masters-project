@@ -10,6 +10,26 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
     set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center, vector<double> &distances,
     bool generate_only_meta_data = false, string meta_data_file_name = "");
 
+pair<double, double> find_average_and_median_distance(vector<double> local_distances) {
+    double local_average_distance = 0;
+    double local_median_distance = 0;
+    vector<double> local_distances_copy = local_distances;
+    double local_total_distance = 0;
+    for (double distance: local_distances) {
+        local_total_distance +=distance;
+    }
+    if (local_distances.size() > 0) {
+        local_average_distance = local_total_distance/local_distances.size();
+        sort(local_distances_copy.begin(), local_distances_copy.end());
+        if (local_distances_copy.size()%2 == 1) {
+            local_median_distance = local_distances_copy[local_distances_copy.size()/2];
+        } else {
+            local_median_distance = (local_distances_copy[local_distances_copy.size()/2] + local_distances_copy[(local_distances_copy.size()/2)-1])/2;
+        }
+    }
+    return make_pair(local_average_distance, local_median_distance);
+}
+
 // Algorithms, 1: mdri, 2: Gonzalez algorithm
 set<int> set_of_a = {1};
 
@@ -26,11 +46,20 @@ int NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS = 10;
 
 string VISUALIZING_APP_OUTPUTS_PATH = "visualising_app/outputs/";
 
+string META_DATA_OUTPUT_FILE = "visualising_app/meta_data.txt";
+
 bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
 
 int main() {
     string path = "data/road_networks/";
     vector<string> graph_files;
+
+    ofstream meta_out_file(META_DATA_OUTPUT_FILE);
+
+    if (!meta_out_file.is_open()) {
+        std::cerr << "Error opening file: " << META_DATA_OUTPUT_FILE << std::endl;
+        return 1;
+    }
 
     try {
         for (const auto &entry : fs::directory_iterator(path)) {
@@ -50,6 +79,8 @@ int main() {
     } catch (const fs::filesystem_error &e) {
         cerr << "Error: " << e.what() << endl;
     }
+
+
 
     for (string file: graph_files) {
         for (int a: set_of_a) {
@@ -122,6 +153,8 @@ int main() {
                         auto start = chrono::high_resolution_clock::now();
                         set<int> local_original_k_centers = find_k_centers(graph, k, a, s);
                         set<int> local_k_centers = local_original_k_centers;
+
+                        // Adding remaing nodes sequencially:
                         for (int i=0; i<graph.size() && local_k_centers.size()<k; i++) {
                             local_k_centers.insert(i);
                         }
@@ -144,6 +177,22 @@ int main() {
                                 }
                             }
                         }
+                        pair<double, double> avg_median_distances = find_average_and_median_distance(local_distances);
+                        meta_out_file<<"file = "<<file<<"\n";
+                        meta_out_file<<"V = "<<V<<"\n";
+                        meta_out_file<<"E = "<<E<<"\n";
+                        meta_out_file<<"a = "<<a<<"\n";
+                        meta_out_file<<"s = "<<s<<"\n";
+                        meta_out_file<<"e = 1"<<"\n";
+                        meta_out_file<<"k = "<<k<<"\n";
+                        meta_out_file<<"random_call_index = "<<random_call_index<<"\n";
+                        meta_out_file<<"time_in_ms = "<<local_duration.count()<<"\n";
+                        meta_out_file<<"max_distance_from_centers = "<<local_max_distance<<"\n";
+                        meta_out_file<<"max_distance_center = "<<local_max_distance_center<<"\n";
+                        meta_out_file<<"average_distance = "<<avg_median_distances.first<<"\n";
+                        meta_out_file<<"median_distance = "<<avg_median_distances.second<<"\n";
+                        meta_out_file<<"==============================="<<"\n";
+
 
                         // No we have local_max_distance:
                         if (local_max_distance < minimum_max_distance) {
@@ -191,7 +240,7 @@ int main() {
                             }
                             generate_output_file(vertex_coordinate_map, k_centers, VISUALIZING_APP_OUTPUTS_PATH + new_file_name, edge_list, duration.count(), 
                             max_distance, max_distance_center, distances);
-                        } 
+                        }
                         else if (e == 2 && k_centers.size() < k) {
                             // Here we use the remaining nodes with in the order of distances (highest to lowest) from the centers
                             cout<<"new_file_name: "<<new_file_name<<endl;
@@ -232,13 +281,29 @@ int main() {
                             }
                             generate_output_file(vertex_coordinate_map, k_centers, VISUALIZING_APP_OUTPUTS_PATH + new_file_name, edge_list, duration.count(), 
                             local_max_distance, local_max_distance_center, local_distances);
+
+                            pair<double, double> avg_median_distances = find_average_and_median_distance(local_distances);
+                            meta_out_file<<"file = "<<file<<"\n";
+                            meta_out_file<<"V = "<<V<<"\n";
+                            meta_out_file<<"E = "<<E<<"\n";
+                            meta_out_file<<"a = "<<a<<"\n";
+                            meta_out_file<<"s = "<<s<<"\n";
+                            meta_out_file<<"e = 2"<<"\n";
+                            meta_out_file<<"k = "<<k<<"\n";
+                            meta_out_file<<"random_call_index = 1"<<"\n";
+                            meta_out_file<<"time_in_ms = -1"<<"\n";
+                            meta_out_file<<"max_distance_from_centers = "<<local_max_distance<<"\n";
+                            meta_out_file<<"max_distance_center = "<<local_max_distance_center<<"\n";
+                            meta_out_file<<"average_distance = "<<avg_median_distances.first<<"\n";
+                            meta_out_file<<"median_distance = "<<avg_median_distances.second<<"\n";
+                            meta_out_file<<"==============================="<<"\n";
                         }
                     }
                     cout<<"==============================="<<endl;
                 }
             }
         }
-        break;
+        //break;
     }
 }
 
