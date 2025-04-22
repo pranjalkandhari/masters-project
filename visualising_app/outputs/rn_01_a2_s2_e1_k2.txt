@@ -2,11 +2,11 @@ k = 2
 V = 500
 E = 540
 time_in_ms = 2
-max_distance_from_centers = 1205.9
-max_distance_center = 467
-average_distance = 545.14
-median_distance = 513.754
-201
+max_distance_from_centers = 1145.02
+max_distance_center = 16
+average_distance = 592.872
+median_distance = 582.715
+108
 489
 0 48.6674 9.24456
 1 48.6673 9.24487

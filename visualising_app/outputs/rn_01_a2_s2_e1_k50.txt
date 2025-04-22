@@ -4,27 +4,28 @@ E = 540
 time_in_ms = 3
 max_distance_from_centers = 231.834
 max_distance_center = 470
-average_distance = 98.0051
-median_distance = 102.421
+average_distance = 99.8915
+median_distance = 103.935
 5
 12
 25
+27
 31
 46
-51
-54
+67
 89
-96
 103
 116
-135
+130
 137
 146
 148
+158
 174
-213
+209
 225
 242
+245
 249
 255
 261
@@ -33,7 +34,6 @@ median_distance = 102.421
 289
 305
 325
-331
 332
 375
 379

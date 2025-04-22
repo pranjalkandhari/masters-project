@@ -13,7 +13,7 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
 pair<double, double> find_average_and_median_distance(vector<double> local_distances);
 
 // Algorithms, 1: mdri, 2: Gonzalez algorithm
-set<int> set_of_a = {2};
+set<int> set_of_a = {1, 2};
 
 // Starting point of the algorithm, 1: random, 2:
 set<int> set_of_s = {1, 2};
@@ -285,7 +285,7 @@ int main() {
                 }
             }
         }
-        break;
+        //break;
     }
 }
 

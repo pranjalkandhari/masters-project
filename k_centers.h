@@ -192,6 +192,13 @@ set<int> gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, i
     return k_centers;
 }
 
+
+set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, int s) {
+    double alpha = 1.5; // alpha = 1 + (0.5*epsilon). epsilon = 1
+    return set<int>();
+}
+
+
 // Returns a vector with k nodes: k centers.
 set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a, int s) {
     // cout<<"find_k_centers"<<endl;
@@ -208,6 +215,9 @@ set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a
         return k_centers_using_mdri(graph, k, s);
     } else if (a == 2) {
         return gonzalez_algorithm(graph, k, s);
+    } if (a == 3) {
+        return alpha_approximate_gonzalez_algorithm(graph, k, s);
+
     }
     return set<int>();
 }
