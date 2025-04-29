@@ -13,24 +13,27 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
 pair<double, double> find_average_and_median_distance(vector<double> local_distances);
 
 // Algorithms, 1: mdri, 2: Gonzalez algorithm
-set<int> set_of_a = {1, 2};
+set<int> set_of_a = {3};
 
 // Starting point of the algorithm, 1: random, 2:
-set<int> set_of_s = {1, 2};
+set<int> set_of_s = {2};
 
 // Ending extra node addition. 1: Sequential, 2:
-set<int> set_of_e = {1, 2};
+set<int> set_of_e = {2};
 
 // Set of k values
-set<int> set_of_k = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000};
+// set<int> set_of_k = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000};
+set<int> set_of_k = {1};
 
-int NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS = 10;
+int NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS = 1;
 
 string VISUALIZING_APP_OUTPUTS_PATH = "visualising_app/outputs/";
 
 string META_DATA_OUTPUT_FILE = "visualising_app/meta_data.txt";
 
 bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
+
+bool GENERATE_OUTPUT = false;
 
 int main() {
     string path = "data/road_networks/";
@@ -318,6 +321,10 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
     bool generate_only_meta_data, string meta_data_file_name) {
 
     // Output file name format: filename_a<a#>_s<s#>_e<e#>_k<k#>.txt Any name apart from this format will NOT work.
+
+    if (!GENERATE_OUTPUT) {
+        return;
+    }
 
     ofstream outFile(output_file_path);
     if (!outFile) {

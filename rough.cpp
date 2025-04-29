@@ -56,22 +56,35 @@ void printDistances(const vector<double> &distances) {
     cout << endl;
 }
 
+int find_bucket_index(double distance, double alpha, int B = -1) {
+    // B: Number of buckets.
+    // B == -1 for 1st time when we do not know the number of buckets.
+    if (distance == numeric_limits<double>::max() && B != -1) {
+        return B;
+    }
+    double log_distance_base_alpha = log(distance)/log(alpha);
+    int bucket_index = static_cast<int>(ceil(log_distance_base_alpha));
+    return bucket_index;
+}
+
 int main() {
 
-    std::vector<double> distances_from_centers = {2.5, 0.9, 4.3, 1.1};
-    std::vector<int> nodes(distances_from_centers.size());
+    double epsilon = 0.02;
+    double alpha = 1 + (0.5*epsilon); // alpha = 1 + (0.5*epsilon). For a 2*alpha = 2.02 approximation.
+    
+    cout<<"alpha: "<<alpha<<endl;
 
-    // Fill with node indices: 0, 1, 2, ...
-    std::iota(nodes.begin(), nodes.end(), 0);
+    cout<<"numeric_limits<double>::max(): "<<numeric_limits<double>::max()<<endl;
 
-    // Sort nodes based on corresponding distances, descending order
-    std::sort(nodes.begin(), nodes.end(), [&](int a, int b) {
-        return distances_from_centers[a] > distances_from_centers[b];
-    });
+    cout<<"Max possible bucket size: "<<find_bucket_index(numeric_limits<double>::max(), alpha)<<endl;
 
-    // Print sorted nodes
-    for (int node : nodes) {
-        std::cout << "Node " << node << ": " << distances_from_centers[node] << "\n";
+    unordered_set<int> s;
+    for (int i=1; i<100; i++) {
+        s.insert(i);
+    }
+
+    for (int element: s) {
+        cout<<element<<endl;
     }
 
     // Test case 1: Single node, no edges
