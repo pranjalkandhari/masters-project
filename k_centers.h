@@ -193,11 +193,10 @@ set<int> gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, i
 }
 
 
-void augmented_dijkstra(vector<vector<pair<int, double> > > &graph, 
-    int src, vector<double> &distances, vector<set<int>> &buckets) {
+void augmented_dijkstra(vector<vector<pair<int, double> > > &graph, int src, vector<double> &distances, 
+    vector<vector<int>> &buckets, double alpha, int B, vector<pair<int, int>> node_bucket_register) {
     // Buckets: vector of buckets.    
     // Bucket: 1 bucket is a set of all nodes at log (base alpha) (distance)
-
 }
 
 int find_bucket_index(double distance, double alpha, int B = -1) {
@@ -215,9 +214,15 @@ int find_bucket_index(double distance, double alpha, int B = -1) {
 }
 
 set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, int s) {
-    double epsilon = 0.2; // epsilon = 0.2 for alpha = 1.1.
-    double alpha = 1 + (0.5*epsilon); // alpha = 1 + (0.5*epsilon). For a 2*alpha = 2.2 approximation of k-centers problem.
+    // double epsilon = 0.2; // epsilon = 0.2 for alpha = 1.1.
+    // double alpha = 1 + (0.5*epsilon); // alpha = 1 + (0.5*epsilon). For a 2*alpha = 2.2 approximation of k-centers problem.
+    double alpha = 1.1;
+    if (s == 2) {
+        alpha = 1.01;
+    }
     cout<<"alpha: "<<alpha<<endl;
+    double epsilon = 2*(alpha-1);
+    cout<<"episilon: "<<epsilon<<endl;
 
     // Finding the upper bound on max distance in the graph:
     vector<double> distances_for_upper_bound(graph.size(), numeric_limits<double>::max()); // Array of distances
@@ -237,7 +242,7 @@ set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > 
     // There is 1 extra bucket at the end to store the node at infinite (numeric_limits<double>::max()) distance.
 
     // Now we create an vector of B buckets.
-    // Single bucket is also an array. 
+    // Single bucket is an array (vector). 
     // To remove an element from a bucket (vector) we choose a random element, swap with the last element and pop_back().
     // So adding and removing elements are O(1) operations.
     vector<vector<int>> buckets(B);
@@ -252,13 +257,24 @@ set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > 
     }
 
     set<int> k_centers; // set S: set of k centers.
-    vector<double> distances_for_upper_bound(graph.size(), numeric_limits<double>::max()); // Array of distances
+    vector<double> distances(graph.size(), numeric_limits<double>::max()); // Array of distances
     int b_max = B-1;
 
     while (k_centers.size() < k) {
+
+        // Setting b_max to last (furthest) non-empty bucket.
         while (buckets[b_max].size() == 0) {
             b_max--;
         }
+
+        random_device rd;
+        mt19937 gen(rd());
+        uniform_int_distribution<> distrib(0, buckets[b_max].size() - 1);
+        int random_index = distrib(gen);
+
+        int v = buckets[b_max][random_index];
+        k_centers.insert(v);
+        augmented_dijkstra(graph, v, distances, buckets, alpha, B, node_bucket_register);
     }
 
     return set<int>();
