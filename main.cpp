@@ -33,7 +33,7 @@ string META_DATA_OUTPUT_FILE = "visualising_app/meta_data.txt";
 
 bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
 
-bool GENERATE_OUTPUT = false;
+bool GENERATE_OUTPUT = true;
 
 int main() {
     string path = "data/road_networks/";
@@ -288,7 +288,7 @@ int main() {
                 }
             }
         }
-        break;
+        //break;
     }
 }
 

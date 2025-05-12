@@ -64,13 +64,14 @@
                 <select name="algorithm" id="algorithm">
                     <option value="mdri" {% if algorithm == "mdri" %}selected{% endif %}>mdri</option>
                     <option value="gon" {% if algorithm == "gon" %}selected{% endif %}>gon</option>
+                    <option value="alpha-gon" {% if algorithm == "alpha-gon" %}selected{% endif %}>alpha-gon</option>
                 </select>
             
                 <br>
                 <label for="s_value">Starting node:</label>
                 <select name="s_value" id="s_value">
-                    <option value="random" {% if s_value == "random" %}selected{% endif %}>random</option>
-                    <option value="chosen" {% if s_value == "chosen" %}selected{% endif %}>chosen</option>
+                    <option value="random" {% if s_value == "random" %}selected{% endif %}>random / alpha=1.1 </option>
+                    <option value="chosen" {% if s_value == "chosen" %}selected{% endif %}>chosen / alpha=1.01</option>
                 </select>
             
                 <br>

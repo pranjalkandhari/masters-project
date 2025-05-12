@@ -188,24 +188,6 @@ set<int> gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, i
 }
 
 
-int find_bucket_index(double distance, double alpha, int B = -1) {
-    // B: Number of buckets.
-    // B == -1 for 1st time when we do not know the number of buckets.
-    if (distance == numeric_limits<double>::max() && B != -1) {
-        return B-1;
-    }
-    if (distance == 0) {
-        return 0;
-    }
-    // cout<<"distance: "<<distance<<endl;
-    // cout<<"log(distance): "<<log(distance)<<endl;
-    // cout<<"log(alpha): "<<log(alpha)<<endl;
-    double log_distance_base_alpha = log(distance)/log(alpha);
-    int bucket_index = static_cast<int>(ceil(log_distance_base_alpha));
-    return bucket_index;
-}
-
-
 class Bucket {
 private:
     static vector<pair<int,int>> node_bucket_register;
@@ -227,7 +209,7 @@ public:
 
     // Removes node on the given index and returns the removed node. =
     int remove_node (int node_index) {
-        
+        assert(node_index >= 0 && node_index < nodes.size());
         int n = nodes.size();
         if (n <=0 ) {
             cout<<"ERROR nodes is empty"<<endl;
@@ -259,6 +241,7 @@ public:
     }
 
     void add_node (int node) {
+        assert(node >= 0 && node < node_bucket_register.size());
         nodes.push_back(node);
         int n = nodes.size();
         node_bucket_register[node] = {bucket_id, n - 1};
@@ -274,27 +257,24 @@ public:
 };
 vector<pair<int, int>> Bucket::node_bucket_register;
 
-
-void change_bucket(vector<Bucket> &buckets, int node, int new_bucket_id) {
-    pair<int, int> current_position = Bucket::get_node_position(node);
-    int current_bucket_id = current_position.first;
-    int current_index = current_position.second;
-
-    if (current_bucket_id == -1 || current_index == -1) {
-        cout << "ERROR: Node " << node << " is not in any bucket." << endl;
-        return;
+int find_bucket_index(double distance, double alpha, int B = -1) {
+    // B: Number of buckets.
+    // B == -1 for 1st time when we do not know the number of buckets.
+    if (distance == numeric_limits<double>::max() && B != -1) {
+        return B-1;
     }
-
-    // Remove the node from its current bucket
-    buckets[current_bucket_id].remove_node(current_index);
-
-    // Add the node to the new bucket
-    buckets[new_bucket_id].add_node(node);
+    if (distance == 0) {
+        return 0;
+    }
+    double log_distance_base_alpha = log(distance)/log(alpha);
+    int bucket_index = static_cast<int>(ceil(log_distance_base_alpha));
+    return bucket_index;
 }
+
 
 void augmented_dijkstra(vector<vector<pair<int, double> > > &graph, int src, vector<double> &distances, 
     vector<Bucket> &buckets, double alpha, int B) {
-
+    cout<<"src: "<<src<<endl;
     set<int> set_A; // Set of nodes whos shortest distance has been found.
 
     auto cmp = [](const pair<int, double>& a, const pair<int, double>& b) {
@@ -311,8 +291,11 @@ void augmented_dijkstra(vector<vector<pair<int, double> > > &graph, int src, vec
     for (int i=0; i<graph[src].size(); i++) {
         set_B_pq.push(graph[src][i]);
     }
-
+    cout<<"Before loop"<<endl;
+    cout << "src: " << src << endl;
+    cout << "graph.size(): " << graph.size() << endl;
     while(set_B_pq.size() > 0) {
+        // cout<<"loop 1"<<endl;
         // Get and remove the smallest value element in the set B priority queue:
         pair<int, double> smallest_node = set_B_pq.top();
         set_B_pq.pop();
@@ -330,22 +313,26 @@ void augmented_dijkstra(vector<vector<pair<int, double> > > &graph, int src, vec
                     set_B_pq.push(make_pair(graph[smallest_node.first][i].first, smallest_node.second + graph[smallest_node.first][i].second));
                 }
             }
-
+            // out<<"loop 2"<<endl;
             // Adjusting buckets of v:          
             // Removing v from it's old bucket.
             pair<int, int> old_v_position = Bucket::get_node_position(v);
             int old_v_bucket = old_v_position.first;
             int old_v_index = old_v_position.second;
             assert(old_v_bucket != -1 && old_v_index != -1);
+            
             buckets[old_v_bucket].remove_node(old_v_index);
 
             // Adding v to it's new bucket based on updated distance.
             int new_bucket = find_bucket_index(distances[v], alpha, B);
             buckets[new_bucket].add_node(v);
+            assert(old_v_bucket < B);
+            assert(new_bucket < B);
         } else {
             // The smallest node is already in set A.
         }
     }
+    cout<<"end augmented_dijkstra"<<endl;
 }
 
 
@@ -420,10 +407,10 @@ set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > 
         int v = buckets[b_max].remove_random_node();
         buckets[0].add_node(v);
         k_centers.insert(v);
+        cout<<"before augmented_dijkstra"<<endl;
         augmented_dijkstra(graph, v, distances, buckets, alpha, B);
     }
-
-    return set<int>();
+    return k_centers;
 }
 
 // Returns a vector with k nodes: k centers.

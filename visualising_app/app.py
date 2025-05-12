@@ -131,6 +131,9 @@ def index():
         if (request.form.get('algorithm') == 'gon'):
             a = 2
             algorithm = 'gon'
+        if (request.form.get('algorithm') == 'alpha-gon'):
+            a = 3
+            algorithm = 'alpha-gon'
         if (request.form.get('s_value') == 'chosen'):
             s = 2
             s_value = 'chosen'
