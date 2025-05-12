@@ -16,14 +16,14 @@ pair<double, double> find_average_and_median_distance(vector<double> local_dista
 set<int> set_of_a = {3};
 
 // Starting point of the algorithm, 1: random, 2:
-set<int> set_of_s = {2};
+set<int> set_of_s = {1,2};
 
 // Ending extra node addition. 1: Sequential, 2:
-set<int> set_of_e = {2};
+set<int> set_of_e = {1,2};
 
 // Set of k values
-// set<int> set_of_k = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000};
-set<int> set_of_k = {1};
+set<int> set_of_k = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000};
+// set<int> set_of_k = {1, 2};
 
 int NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS = 1;
 
@@ -288,7 +288,7 @@ int main() {
                 }
             }
         }
-        //break;
+        break;
     }
 }
 
