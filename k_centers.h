@@ -97,8 +97,6 @@ set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double>
         if (distances[v] > r) {
             S.insert(v);
             dijkstra(graph, v, distances);
-        } else {
-            //cout<<"distances[v]: "<<distances[v]<<endl;
         }
     }
     return S;
@@ -198,23 +196,30 @@ public:
     Bucket(int id) : bucket_id(id) {}
 
     static void initialize_node_register(int n) {
+        node_bucket_register.clear();
         for (int i = 0; i < n; ++i) {
             node_bucket_register.push_back({-1, -1});
         }
     }
 
     static pair<int, int> get_node_position (int node) {
+        assert(node>=0 && node<node_bucket_register.size());
         return node_bucket_register[node];
     }
 
     // Removes node on the given index and returns the removed node. =
     int remove_node (int node_index) {
+        if (node_index < 0 || node_index >= static_cast<int>(nodes.size())) {
+            throw std::out_of_range("Bucket::remove_node bad index");
+        }
+
         assert(node_index >= 0 && node_index < nodes.size());
         int n = nodes.size();
         if (n <=0 ) {
             cout<<"ERROR nodes is empty"<<endl;
         }
         assert(n>0);
+        assert(node_index<nodes.size());
         int node_to_remove = nodes[node_index];
         nodes[node_index] = nodes[n-1]; // Putting last element on the index to be removed.
         int node_to_update = nodes[node_index];
@@ -226,6 +231,7 @@ public:
     
     // This function removes a random element from the bucket are returns the removed lement.
     int remove_random_node () {
+        
         assert(nodes.size() > 0);
         int n = nodes.size();
 
@@ -252,6 +258,7 @@ public:
     }
 
     int get_node_on_index(int index) {
+        assert(index >=0 && index < nodes.size());
         return nodes[index];
     }
 };
@@ -263,18 +270,21 @@ int find_bucket_index(double distance, double alpha, int B = -1) {
     if (distance == numeric_limits<double>::max() && B != -1) {
         return B-1;
     }
-    if (distance == 0) {
+    if (distance < 1) {
         return 0;
     }
     double log_distance_base_alpha = log(distance)/log(alpha);
     int bucket_index = static_cast<int>(ceil(log_distance_base_alpha));
+    if (B == -1) {
+        return bucket_index;
+    }
+    assert(bucket_index < B);
     return bucket_index;
 }
 
 
 void augmented_dijkstra(vector<vector<pair<int, double> > > &graph, int src, vector<double> &distances, 
     vector<Bucket> &buckets, double alpha, int B) {
-    cout<<"src: "<<src<<endl;
     set<int> set_A; // Set of nodes whos shortest distance has been found.
 
     auto cmp = [](const pair<int, double>& a, const pair<int, double>& b) {
@@ -291,11 +301,7 @@ void augmented_dijkstra(vector<vector<pair<int, double> > > &graph, int src, vec
     for (int i=0; i<graph[src].size(); i++) {
         set_B_pq.push(graph[src][i]);
     }
-    cout<<"Before loop"<<endl;
-    cout << "src: " << src << endl;
-    cout << "graph.size(): " << graph.size() << endl;
     while(set_B_pq.size() > 0) {
-        // cout<<"loop 1"<<endl;
         // Get and remove the smallest value element in the set B priority queue:
         pair<int, double> smallest_node = set_B_pq.top();
         set_B_pq.pop();
@@ -332,7 +338,6 @@ void augmented_dijkstra(vector<vector<pair<int, double> > > &graph, int src, vec
             // The smallest node is already in set A.
         }
     }
-    cout<<"end augmented_dijkstra"<<endl;
 }
 
 
@@ -407,7 +412,6 @@ set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > 
         int v = buckets[b_max].remove_random_node();
         buckets[0].add_node(v);
         k_centers.insert(v);
-        cout<<"before augmented_dijkstra"<<endl;
         augmented_dijkstra(graph, v, distances, buckets, alpha, B);
     }
     return k_centers;
