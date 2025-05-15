@@ -39,7 +39,7 @@ string META_DATA_OUTPUT_FILE = "visualising_app/meta_data.txt";
 
 bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
 
-bool GENERATE_OUTPUT = true;
+bool GENERATE_OUTPUT = false;
 
 int main() {
     string path = "data/road_networks/";
@@ -75,7 +75,6 @@ int main() {
         for (int a: set_of_a) {
             for (int s: set_of_s) {
                 for (int k: set_of_k) {
-                    cout<<"k: "<<k<<endl;
                     // Running the algorithm for 1 graph.
                     // Input:
                     string file_path = path + file;
@@ -88,6 +87,27 @@ int main() {
                     }
                     cout<<"V: "<<V<<endl;
                     cout<<"E: "<<E<<endl;
+                    
+                    cout<<"Algorithm: ";
+                    if (a == 1) {
+                        cout<<"MDRI";
+                    } else if (a == 2) {
+                        cout << "Gonzalez";
+                    } else if (a == 3) {
+                        cout << "Alpha-approximate Gonzalez";
+                    }
+                    cout<<endl;
+
+                    cout << "Starting point: ";
+                    if (s == 1) {
+                        cout << "Random";
+                    } else if (s == 2) {
+                        cout << "Chosen";
+                    }
+                    cout<<endl;
+
+                    cout<<"k: "<<k<<endl;
+
                     map<int, pair<double, double> > vertex_coordinate_map;
                     // Inputing the vertices with their coordinates
                     for (int i=0; i<V; i++) {
@@ -232,6 +252,14 @@ int main() {
                             best_duration_e2.count(), minimum_max_distance_e2, minimum_max_distance_center_e2, best_distances_e2);
                         }
                     }
+                    cout<<NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS<<" random runs of the algorithm completed."<<endl;
+                    cout<<"minimum_max_distance: "<<minimum_max_distance<<endl;
+                    cout<<"best_duration (ms): "<<(best_duration.count())<<endl;
+                    if (a == 1) {                        
+                        cout<<"minimum_max_distance_e2: "<<minimum_max_distance_e2<<endl;
+                        cout<<"best_duration_e2 (ms): "<<(best_duration_e2.count())<<endl;
+                    }
+                    cout<<"===================="<<endl;
                 }
             }
         }
