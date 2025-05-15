@@ -2,18 +2,18 @@ k = 10
 V = 1000
 E = 1084
 time_in_ms = 4
-max_distance_from_centers = 1098.71
-max_distance_center = 963
-average_distance = 486.559
-median_distance = 499.753
-31
-69
-573
-662
-686
-739
+max_distance_from_centers = 1111.26
+max_distance_center = 662
+average_distance = 484.922
+median_distance = 510.037
+538
+540
+554
+559
 959
 965
+966
+969
 986
 993
 0 48.6674 9.24456

@@ -1,8 +1,12 @@
 #include <bits/stdc++.h>
-#include "k_centers.h"
+#include "mdri.h"
+#include "gonzalez.h"
+#include "alpha_approximate_gonzalez.h"
 namespace fs = std::filesystem;
 #define ll long long
 using namespace std;
+
+set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a, int s);
 
 double haversine(double lat1, double lon1, double lat2, double lon2);
 
@@ -39,7 +43,7 @@ string META_DATA_OUTPUT_FILE = "visualising_app/meta_data.txt";
 
 bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
 
-bool GENERATE_OUTPUT = false;
+bool GENERATE_OUTPUT = true;
 
 int main() {
     string path = "data/road_networks/";
@@ -264,6 +268,28 @@ int main() {
             }
         }
     }
+}
+
+
+// Returns a vector with k nodes: k centers.
+set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a, int s) {
+    if (k == 0) {
+        return set<int>();
+    }
+    if (k > graph.size()) {
+        cout<<"INVALID INPUT | k > V"<<endl;
+        cout<<"graph.size(): "<<graph.size()<<endl;
+        return set<int>();
+    }
+
+    if (a == 1) {
+        return k_centers_using_mdri(graph, k, s);
+    } else if (a == 2) {
+        return gonzalez_algorithm(graph, k, s);
+    } if (a == 3) {
+        return alpha_approximate_gonzalez_algorithm(graph, k, s);
+    }
+    return set<int>();
 }
 
 

@@ -1,21 +1,21 @@
 k = 10
 V = 2000
 E = 2190
-time_in_ms = 9
-max_distance_from_centers = 1457.77
-max_distance_center = 1955
-average_distance = 754.941
-median_distance = 779.551
-81
-616
-686
-959
-1022
+time_in_ms = 8
+max_distance_from_centers = 1507.8
+max_distance_center = 1965
+average_distance = 784.139
+median_distance = 834.27
+515
+587
+1013
 1949
-1969
-1976
+1961
+1966
+1971
+1975
 1989
-1999
+1998
 0 48.6674 9.24456
 1 48.6673 9.24487
 2 48.6676 9.24433
