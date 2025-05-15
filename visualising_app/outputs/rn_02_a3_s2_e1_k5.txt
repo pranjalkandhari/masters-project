@@ -1,14 +1,14 @@
 k = 5
 V = 1000
 E = 1084
-time_in_ms = 3
-max_distance_from_centers = 1774.12
-max_distance_center = 242
-average_distance = 1078.14
-median_distance = 1141.95
-30
-928
-930
+time_in_ms = 4
+max_distance_from_centers = 1645.22
+max_distance_center = 538
+average_distance = 810.349
+median_distance = 794.274
+79
+371
+965
 966
 993
 0 48.6674 9.24456

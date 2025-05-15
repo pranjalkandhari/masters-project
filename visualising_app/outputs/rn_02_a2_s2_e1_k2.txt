@@ -2,11 +2,11 @@ k = 2
 V = 1000
 E = 1084
 time_in_ms = 4
-max_distance_from_centers = 2252.47
-max_distance_center = 966
-average_distance = 1135.06
-median_distance = 1061.15
-75
+max_distance_from_centers = 2275.54
+max_distance_center = 587
+average_distance = 1020.05
+median_distance = 937.966
+84
 965
 0 48.6674 9.24456
 1 48.6673 9.24487

@@ -350,9 +350,7 @@ set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > 
     if (s == 2) {
         alpha = 1.01;
     }
-    cout<<"alpha: "<<alpha<<endl;
     double epsilon = 2*(alpha-1);
-    cout<<"episilon: "<<epsilon<<endl;
 
     // Finding the upper bound on max distance in the graph:
     vector<double> distances_for_upper_bound(graph.size(), numeric_limits<double>::max()); // Array of distances
@@ -364,8 +362,6 @@ set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > 
         }
     }
     double upper_bound_distance = (2*max_distance_from_0);
-
-    cout<<"upper_bound_distance: "<<upper_bound_distance<<endl;
 
     // B: Number of buckets
     int B = find_bucket_index(upper_bound_distance, alpha) + 2;
@@ -388,7 +384,6 @@ set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > 
     for (int node=0; node<graph.size(); node++) {
         buckets[B-1].add_node(node);
     }
-    cout<<"B: "<<B<<endl;
 
     // This loop insures node has bucket/position = -1 in the begining.
     for (int node=0; node<graph.size(); node++) {
@@ -419,7 +414,6 @@ set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > 
 
 // Returns a vector with k nodes: k centers.
 set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a, int s) {
-    cout<<"find_k_centers"<<endl;
     if (k == 0) {
         return set<int>();
     }

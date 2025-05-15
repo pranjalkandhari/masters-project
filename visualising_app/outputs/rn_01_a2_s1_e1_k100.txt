@@ -1,15 +1,16 @@
 k = 100
 V = 500
 E = 540
-time_in_ms = 1
-max_distance_from_centers = 127.198
-max_distance_center = 217
-average_distance = 49.4529
-median_distance = 50.5077
+time_in_ms = 2
+max_distance_from_centers = 126.622
+max_distance_center = 394
+average_distance = 48.4246
+median_distance = 49.3659
 3
+11
 12
-14
-19
+13
+27
 31
 35
 38
@@ -20,14 +21,13 @@ median_distance = 50.5077
 56
 61
 62
-64
 67
 70
 78
-81
 89
 94
 96
+98
 99
 103
 106
@@ -39,12 +39,12 @@ median_distance = 50.5077
 146
 148
 153
-161
+156
 166
 169
-173
 174
 180
+181
 182
 209
 212
@@ -52,6 +52,7 @@ median_distance = 50.5077
 230
 232
 242
+249
 255
 256
 258
@@ -75,18 +76,18 @@ median_distance = 50.5077
 369
 372
 375
+377
 379
 393
+395
 401
 417
 419
 420
+424
 443
 447
-449
 456
-467
-468
 469
 470
 472
@@ -96,7 +97,6 @@ median_distance = 50.5077
 479
 481
 482
-483
 484
 486
 488

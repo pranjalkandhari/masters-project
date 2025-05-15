@@ -1,12 +1,12 @@
 k = 1
 V = 2000
 E = 2190
-time_in_ms = 124
-max_distance_from_centers = 4063.66
-max_distance_center = 1988
-average_distance = 2159.3
-median_distance = 2338.39
-1
+time_in_ms = 136
+max_distance_from_centers = 4425.54
+max_distance_center = 1971
+average_distance = 1887.43
+median_distance = 2009.07
+152
 0 48.6674 9.24456
 1 48.6673 9.24487
 2 48.6676 9.24433
