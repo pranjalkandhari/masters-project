@@ -183,7 +183,7 @@ int main() {
                             });
                 
                             // Now we fill our k_centers with the nodes in decending order of distance:
-                            for (int i=0; i<nodes.size() && k_centers.size()<k; i++) {
+                            for (int i=0; i<nodes.size() && k_centers_e2.size()<k; i++) {
                                 k_centers_e2.insert(nodes[i]);
                             }
                             vector<double> distances_e2;
