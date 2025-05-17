@@ -44,3 +44,33 @@ inline void dijkstra(vector<vector<pair<int, double> > > &graph, int src, vector
         }
     }
 }
+
+
+int find_good_starting_node (vector<vector<pair<int, double> > > &graph) {
+    // Random number generation setup:
+    random_device rd;  // Seed source
+    mt19937 gen(rd()); // Mersenne Twister RNG
+    uniform_int_distribution<> dist(0, graph.size() - 1);
+    
+    int dijkstra_tries = 3;
+    int starting_point = 0;
+    double min_max_distance = numeric_limits<double>::max();
+    
+    while (dijkstra_tries--) {
+        std::uniform_int_distribution<std::size_t> dist(0, graph.size() - 1);
+        std::size_t random_index = dist(gen);
+        vector<double> start_point_distances(graph.size(), numeric_limits<double>::max());
+        dijkstra(graph, random_index, start_point_distances);
+        double max_distance = 0;
+        for (int i=0; i<start_point_distances.size(); i++) {
+            if (start_point_distances[i] > max_distance) {
+                max_distance = start_point_distances[i];
+            }
+        }
+        if (max_distance < min_max_distance) {
+            min_max_distance = max_distance;
+            starting_point = random_index;
+        }
+    }
+    return starting_point;
+}

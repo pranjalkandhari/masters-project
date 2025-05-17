@@ -1,5 +1,5 @@
 #include <bits/stdc++.h>
-#include "dijkstra.h"
+#include "common_functions.h"
 using namespace std;
 
 class Bucket {
@@ -80,6 +80,7 @@ public:
 };
 vector<pair<int, int>> Bucket::node_bucket_register;
 
+
 int find_bucket_index(double distance, double alpha, int B = -1) {
     // B: Number of buckets.
     // B == -1 for 1st time when we do not know the number of buckets.
@@ -157,15 +158,10 @@ void augmented_dijkstra(vector<vector<pair<int, double> > > &graph, int src, vec
 }
 
 
-
-
 set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, int s) {
     // double epsilon = 0.2; // epsilon = 0.2 for alpha = 1.1.
     // double alpha = 1 + (0.5*epsilon); // alpha = 1 + (0.5*epsilon). For a 2*alpha = 2.2 approximation of k-centers problem.
-    double alpha = 1.1;
-    if (s == 2) {
-        alpha = 1.01;
-    }
+    double alpha = 1.01;
     double epsilon = 2*(alpha-1);
 
     // Finding the upper bound on max distance in the graph:

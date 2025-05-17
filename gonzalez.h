@@ -1,5 +1,5 @@
 #include <bits/stdc++.h>
-#include "dijkstra.h"
+#include "common_functions.h"
 using namespace std;
 
 set<int> gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, int s) {
@@ -15,24 +15,7 @@ set<int> gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, i
         // Using radnom index.
         starting_point = dist(gen);
     } else if (s == 2) {
-        // Finding a good starting point: a good center:
-        int dijistra_tries = 3;
-        double min_max_distance = numeric_limits<double>::max();
-        while (dijistra_tries--) {
-            int random_index = dist(gen);
-            vector<double> start_point_distances(graph.size(), numeric_limits<double>::max());
-            dijkstra(graph, random_index, start_point_distances);
-            double max_distance = 0;
-            for (int i=0; i<start_point_distances.size(); i++) {
-                if (start_point_distances[i] > max_distance) {
-                    max_distance = start_point_distances[i];
-                }
-            }
-            if (max_distance < min_max_distance) {
-                min_max_distance = max_distance;
-                starting_point = random_index;
-            }
-        }
+        starting_point = find_good_starting_node(graph);
     }
 
     // Adding starting node to k_centers:

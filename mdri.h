@@ -1,7 +1,6 @@
 #include <bits/stdc++.h>
-#include "dijkstra.h"
+#include "common_functions.h"
 using namespace std;
-
 
 set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double> > > &graph, double r, bool compute_starting_point = false) {
     
@@ -19,26 +18,7 @@ set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double>
     std::shuffle(T_list.begin(), T_list.end(), rng);
     
     if (compute_starting_point) {
-        // Logic to find good starting point: Randomly try for a center of the whole graph as a starting point.
-        int dijistra_tries = 3;
-        double min_max_distance = numeric_limits<double>::max();
-        int starting_point = 0;
-        while (dijistra_tries--) {
-            std::uniform_int_distribution<std::size_t> dist(0, T_list.size() - 1);
-            std::size_t random_index = dist(rng);
-            vector<double> start_point_distances(graph.size(), numeric_limits<double>::max());
-            dijkstra(graph, random_index, start_point_distances);
-            double max_distance = 0;
-            for (int i=0; i<start_point_distances.size(); i++) {
-                if (start_point_distances[i] > max_distance) {
-                    max_distance = start_point_distances[i];
-                }
-            }
-            if (max_distance < min_max_distance) {
-                min_max_distance = max_distance;
-                starting_point = random_index;
-            }
-        }
+        int starting_point = find_good_starting_node(graph);
         // Put the starting point on the start of the T list:
         T_list[starting_point] = T_list[0];
         T_list[0] = starting_point;

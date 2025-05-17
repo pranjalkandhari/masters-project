@@ -6,6 +6,28 @@ namespace fs = std::filesystem;
 #define ll long long
 using namespace std;
 
+
+// Algorithms, 1: mdri, 2: Gonzalez algorithm, 3: ALpha-approximate gonazalez algorithm.
+vector<int> list_of_a = {1,2,3};
+
+// Starting point of the algorithm, 1: random, 2: Choosen
+vector<int> list_of_s = {1, 2};
+
+// Set of k values
+vector<int> list_of_k = {1, 5, 10, 50, 100, 500, 1000, 10000};
+//set<int> set_of_k = {10000};
+
+int NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS = 10;
+
+string VISUALIZING_APP_OUTPUTS_PATH = "visualising_app/outputs/";
+
+string META_DATA_OUTPUT_FILE = "visualising_app/meta_data.txt";
+
+bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
+
+bool GENERATE_OUTPUT = true;
+
+
 set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a, int s);
 
 double haversine(double lat1, double lon1, double lat2, double lon2);
@@ -22,49 +44,8 @@ pair<double, int> write_metadata(vector<vector<pair<int, double> > > &graph, set
 
 pair<double, double> find_average_and_median_distance(vector<double> local_distances);
 
-bool is_already_processed(set<string> existing_output_files, string file, int a, int s, int k) {
-    string output_file_name = make_output_file_path(file, a, s, 1, k, true);
+bool is_already_processed(set<string> existing_output_files, string file, int a, int s, int k);
 
-    if (a == 1) {
-        string output_file_name_e2 = make_output_file_path(file, a, s, 2, k, true);
-        
-        if (existing_output_files.find(output_file_name) != existing_output_files.end() && 
-        existing_output_files.find(output_file_name_e2) != existing_output_files.end()) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    if (existing_output_files.find(output_file_name) != existing_output_files.end()) {
-        return true;
-    }
-    
-    return false;
-}
-
-// Algorithms, 1: mdri, 2: Gonzalez algorithm, 3: ALpha-approximate gonazalez algorithm.
-set<int> set_of_a = {1, 3};
-
-// Starting point of the algorithm, 1: random, 2: Choosen
-set<int> set_of_s = {1, 2};
-
-// Ending extra node addition. 1: Sequential, 2. Only for mdri algorithm. Since it might return a set with less than k node.
-set<int> set_of_e = {1, 2};
-
-// Set of k values
-set<int> set_of_k = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000};
-// set<int> set_of_k = {1, 2};
-
-int NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS = 10;
-
-string VISUALIZING_APP_OUTPUTS_PATH = "visualising_app/outputs/";
-
-string META_DATA_OUTPUT_FILE = "visualising_app/meta_data.txt";
-
-bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
-
-bool GENERATE_OUTPUT = true;
 
 int main() {
 
@@ -113,9 +94,9 @@ int main() {
     }
 
     for (string file: graph_files) {
-        for (int a: set_of_a) {
-            for (int s: set_of_s) {
-                for (int k: set_of_k) {
+        for (int a: list_of_a) {
+            for (int s: list_of_s) {
+                for (int k: list_of_k) {
                     // Running the algorithm for 1 graph.
                     // Input:
                     string file_path = path + file;
@@ -522,4 +503,26 @@ pair<double, int> write_metadata(vector<vector<pair<int, double> > > &graph, set
     meta_out_file<<"==============================="<<"\n";
 
     return {local_max_distance, local_max_distance_center};
+}
+
+
+bool is_already_processed(set<string> existing_output_files, string file, int a, int s, int k) {
+    string output_file_name = make_output_file_path(file, a, s, 1, k, true);
+
+    if (a == 1) {
+        string output_file_name_e2 = make_output_file_path(file, a, s, 2, k, true);
+        
+        if (existing_output_files.find(output_file_name) != existing_output_files.end() && 
+        existing_output_files.find(output_file_name_e2) != existing_output_files.end()) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    if (existing_output_files.find(output_file_name) != existing_output_files.end()) {
+        return true;
+    }
+    
+    return false;
 }
