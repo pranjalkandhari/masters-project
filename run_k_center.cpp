@@ -14,7 +14,7 @@ void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map
     set<pair<int, int>> &edge_list, long long time_in_ms, double max_distance_from_centers, int max_distance_center, vector<double> &distances,
     bool generate_only_meta_data = false, string meta_data_file_name = "");
 
-string make_output_file_path(string file, int a, int s, int e, int k);
+string make_output_file_path(string file, int a, int s, int e, int k, bool return_only_file_name = false);
 
 pair<double, int> write_metadata(vector<vector<pair<int, double> > > &graph, set<int> &local_k_centers,
     std::ofstream& meta_out_file, string file, int V, int E, int a, int s, int e, int k, 
@@ -22,8 +22,29 @@ pair<double, int> write_metadata(vector<vector<pair<int, double> > > &graph, set
 
 pair<double, double> find_average_and_median_distance(vector<double> local_distances);
 
+bool is_already_processed(set<string> existing_output_files, string file, int a, int s, int k) {
+    string output_file_name = make_output_file_path(file, a, s, 1, k, true);
+
+    if (a == 1) {
+        string output_file_name_e2 = make_output_file_path(file, a, s, 2, k, true);
+        
+        if (existing_output_files.find(output_file_name) != existing_output_files.end() && 
+        existing_output_files.find(output_file_name_e2) != existing_output_files.end()) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    if (existing_output_files.find(output_file_name) != existing_output_files.end()) {
+        return true;
+    }
+    
+    return false;
+}
+
 // Algorithms, 1: mdri, 2: Gonzalez algorithm, 3: ALpha-approximate gonazalez algorithm.
-set<int> set_of_a = {1, 2, 3};
+set<int> set_of_a = {1, 3};
 
 // Starting point of the algorithm, 1: random, 2: Choosen
 set<int> set_of_s = {1, 2};
@@ -46,10 +67,26 @@ bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
 bool GENERATE_OUTPUT = true;
 
 int main() {
+
+    // Finding exsiting files in the output folder:
+    set<string> existing_output_files;
+
+    for (const auto &entry : fs::directory_iterator(VISUALIZING_APP_OUTPUTS_PATH)) {
+        if (entry.is_regular_file()) {
+            existing_output_files.insert(entry.path().filename().string());
+        }
+    }
+
+    // Printint exisiting output files:
+    cout<<"EXISTING OUTPUT FILES:"<<endl;
+    for (const auto &name : existing_output_files) {
+        cout<<name<<'\n';
+    }
+
     string path = "data/road_networks/";
     vector<string> graph_files;
 
-    ofstream meta_out_file(META_DATA_OUTPUT_FILE);
+    ofstream meta_out_file(META_DATA_OUTPUT_FILE, std::ios::app);
 
     if (!meta_out_file.is_open()) {
         std::cerr << "Error opening file: " << META_DATA_OUTPUT_FILE << std::endl;
@@ -83,6 +120,13 @@ int main() {
                     // Input:
                     string file_path = path + file;
                     cout<<"file: "<<file<<endl;
+
+                    if (is_already_processed(existing_output_files, file, a, s, k)) {
+                        cout<<"File is ALREADY PROCESSED"<<endl;
+                        cout<<"===================="<<endl;
+                        continue;
+                    }
+
                     freopen(file_path.c_str(), "r", stdin);
                     int V,E;
                     cin>>V>>E;
@@ -410,7 +454,7 @@ pair<double, double> find_average_and_median_distance(vector<double> local_dista
 }
 
 
-string make_output_file_path(string file, int a, int s, int e, int k) {
+string make_output_file_path(string file, int a, int s, int e, int k, bool return_only_file_name) {
     string filename = file;
     string extension = "";
     string new_file_name = "";
@@ -429,6 +473,10 @@ string make_output_file_path(string file, int a, int s, int e, int k) {
     "_k" + to_string(k)
     + extension;
 
+    if (return_only_file_name) {
+        return new_file_name;
+    }
+
     return (VISUALIZING_APP_OUTPUTS_PATH + new_file_name);
 }
 
@@ -436,6 +484,8 @@ string make_output_file_path(string file, int a, int s, int e, int k) {
 pair<double, int> write_metadata(vector<vector<pair<int, double> > > &graph, set<int> &local_k_centers,
     std::ofstream& meta_out_file, string file, int V, int E, int a, int s, int e, int k, 
     int random_call_index, chrono::milliseconds duration, vector<double> &distances) {
+    
+    meta_out_file<<"==============================="<<"\n";
 
     vector<double> local_distances(graph.size(), numeric_limits<double>::max());
     double local_max_distance = -1;
