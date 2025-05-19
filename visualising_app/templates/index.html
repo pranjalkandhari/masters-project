@@ -70,8 +70,8 @@
                 <br>
                 <label for="s_value">Starting node:</label>
                 <select name="s_value" id="s_value">
-                    <option value="random" {% if s_value == "random" %}selected{% endif %}>random / alpha=1.1 </option>
-                    <option value="chosen" {% if s_value == "chosen" %}selected{% endif %}>chosen / alpha=1.01</option>
+                    <option value="random" {% if s_value == "random" %}selected{% endif %}>random</option>
+                    <option value="chosen" {% if s_value == "chosen" %}selected{% endif %}>chosen</option>
                 </select>
             
                 <br>
@@ -84,7 +84,7 @@
                 <br>
                 <label for="k_value">k value:</label>
                 <select name="k_value" id="k_value">
-                    {% for k in [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000] %}
+                    {% for k in [1, 5, 10, 20, 50, 100, 500, 1000, 10000] %}
                         <option value="{{ k }}" {% if k == k_value %}selected{% endif %}>{{ k }}</option>
                     {% endfor %}
                 </select>

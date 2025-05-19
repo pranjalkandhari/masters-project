@@ -211,12 +211,20 @@ set<int> alpha_approximate_gonzalez_algorithm(vector<vector<pair<int, double> > 
     int b_max = B-1;
     int maximum_b_max = -1;
     int b_max_update_ctr = 0;
+    bool is_starting_node = true;
     while (k_centers.size() < k) {
         // Setting b_max to last (furthest) non-empty bucket.
         while (buckets[b_max].size() == 0) {
             b_max--;
         }
-        int v = buckets[b_max].remove_random_node();
+        int v = -1;
+        if (s == 2 && is_starting_node) {
+            is_starting_node = false;
+            v = find_good_starting_node(graph);
+            buckets[b_max].remove_node(v); // For the 1st iteration node = its index.
+        } else {
+            v = buckets[b_max].remove_random_node();
+        }
         buckets[0].add_node(v);
         k_centers.insert(v);
         augmented_dijkstra(graph, v, distances, buckets, alpha, B);

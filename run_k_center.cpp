@@ -8,13 +8,13 @@ using namespace std;
 
 
 // Algorithms, 1: mdri, 2: Gonzalez algorithm, 3: ALpha-approximate gonazalez algorithm.
-vector<int> list_of_a = {1,2,3};
+vector<int> list_of_a = {3};
 
 // Starting point of the algorithm, 1: random, 2: Choosen
-vector<int> list_of_s = {1, 2};
+vector<int> list_of_s = {2};
 
 // Set of k values
-vector<int> list_of_k = {1, 5, 10, 50, 100, 500, 1000, 10000};
+vector<int> list_of_k = {1, 5, 10, 20, 50, 100, 500, 1000, 10000};
 //set<int> set_of_k = {10000};
 
 int NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS = 10;
