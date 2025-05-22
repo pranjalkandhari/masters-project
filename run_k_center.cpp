@@ -10,12 +10,11 @@ using namespace std;
 // Algorithms, 1: mdri, 2: Gonzalez algorithm, 3: ALpha-approximate gonazalez algorithm.
 vector<int> list_of_a = {1, 2, 3};
 
-// Starting point of the algorithm, 1: random, 2: Choosen
+// Starting point of the algorithm, 1: Random, 2: Choosen
 vector<int> list_of_s = {1, 2};
 
 // Set of k values
 vector<int> list_of_k = {1, 5, 10, 20, 50, 100, 500, 1000, 10000};
-//set<int> set_of_k = {10000};
 
 int NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS = 10;
 
@@ -25,7 +24,7 @@ string META_DATA_OUTPUT_FILE = "visualising_app/meta_data.txt";
 
 bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
 
-bool GENERATE_OUTPUT = true;
+bool GENERATE_OUTPUT = false;
 
 
 set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a, int s);
@@ -40,7 +39,7 @@ string make_output_file_path(string file, int a, int s, int e, int k, bool retur
 
 pair<double, int> write_metadata(vector<vector<pair<int, double> > > &graph, set<int> &local_k_centers,
     std::ofstream& meta_out_file, string file, int V, int E, int a, int s, int e, int k, 
-    int random_call_index, chrono::milliseconds duration, vector<double> &distances);
+    int random_call_index, chrono::milliseconds duration, vector<double> &distances, bool generate_output);
 
 pair<double, double> find_average_and_median_distance(vector<double> local_distances);
 
@@ -100,7 +99,6 @@ int main() {
                     // Running the algorithm for 1 graph.
                     // Input:
                     string file_path = path + file;
-                    cout<<"file: "<<file<<endl;
 
                     if (is_already_processed(existing_output_files, file, a, s, k)) {
                         cout<<"File is ALREADY PROCESSED"<<endl;
@@ -114,28 +112,6 @@ int main() {
                     if (V <=k ) {
                         continue;
                     }
-                    cout<<"V: "<<V<<endl;
-                    cout<<"E: "<<E<<endl;
-                    
-                    cout<<"Algorithm: ";
-                    if (a == 1) {
-                        cout<<"MDRI";
-                    } else if (a == 2) {
-                        cout << "Gonzalez";
-                    } else if (a == 3) {
-                        cout << "Alpha-approximate Gonzalez";
-                    }
-                    cout<<endl;
-
-                    cout << "Starting point: ";
-                    if (s == 1) {
-                        cout << "Random";
-                    } else if (s == 2) {
-                        cout << "Chosen";
-                    }
-                    cout<<endl;
-
-                    cout<<"k: "<<k<<endl;
 
                     map<int, pair<double, double> > vertex_coordinate_map;
                     // Inputing the vertices with their coordinates
@@ -211,7 +187,7 @@ int main() {
                             auto end_e1 = chrono::high_resolution_clock::now();
                             chrono::milliseconds duration_e1 = chrono::duration_cast<chrono::milliseconds>(end_e1 - start_e1);
                             pair<double, double> max_distance_e1_pair = write_metadata(graph, k_centers_e1, meta_out_file, file,
-                            V, E, a, s, 1, k, random_call, duration + duration_e1, distances);
+                            V, E, a, s, 1, k, random_call, duration + duration_e1, distances, GENERATE_OUTPUT);
 
                             // Adding nodes based on max distance 
                             set<int> k_centers_e2 = k_centers;
@@ -239,7 +215,7 @@ int main() {
                             auto end_e2 = chrono::high_resolution_clock::now();
                             chrono::milliseconds duration_e2 = chrono::duration_cast<chrono::milliseconds>(end_e2 - start_e2);
                             pair<double, double> max_distance_e2_pair = write_metadata(graph, k_centers_e2, meta_out_file, file,
-                            V, E, a, s, 2, k, random_call, duration + duration_e2, distances_e2);
+                            V, E, a, s, 2, k, random_call, duration + duration_e2, distances_e2, GENERATE_OUTPUT);
 
                             if (max_distance_e1_pair.first < minimum_max_distance) {
                                 minimum_max_distance = max_distance_e1_pair.first;
@@ -259,7 +235,7 @@ int main() {
                             // Adding metadata:
                             vector<double> distances;
                             pair<double, double> max_distance_pair = write_metadata(graph, k_centers, meta_out_file, file,
-                            V, E, a, s, 1, k, random_call, duration, distances);
+                            V, E, a, s, 1, k, random_call, duration, distances, GENERATE_OUTPUT);
                             if (max_distance_pair.first < minimum_max_distance) {
                                 minimum_max_distance = max_distance_pair.first;
                                 minimum_max_distance_center = max_distance_pair.second;
@@ -281,14 +257,6 @@ int main() {
                             best_duration_e2.count(), minimum_max_distance_e2, minimum_max_distance_center_e2, best_distances_e2);
                         }
                     }
-                    cout<<NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS<<" random runs of the algorithm completed."<<endl;
-                    cout<<"minimum_max_distance: "<<minimum_max_distance<<endl;
-                    cout<<"best_duration (ms): "<<(best_duration.count())<<endl;
-                    if (a == 1) {                        
-                        cout<<"minimum_max_distance_e2: "<<minimum_max_distance_e2<<endl;
-                        cout<<"best_duration_e2 (ms): "<<(best_duration_e2.count())<<endl;
-                    }
-                    cout<<"===================="<<endl;
                 }
             }
         }
@@ -464,9 +432,7 @@ string make_output_file_path(string file, int a, int s, int e, int k, bool retur
 
 pair<double, int> write_metadata(vector<vector<pair<int, double> > > &graph, set<int> &local_k_centers,
     std::ofstream& meta_out_file, string file, int V, int E, int a, int s, int e, int k, 
-    int random_call_index, chrono::milliseconds duration, vector<double> &distances) {
-    
-    meta_out_file<<"==============================="<<"\n";
+    int random_call_index, chrono::milliseconds duration, vector<double> &distances, bool generate_output) {
 
     vector<double> local_distances(graph.size(), numeric_limits<double>::max());
     double local_max_distance = -1;
@@ -487,20 +453,27 @@ pair<double, int> write_metadata(vector<vector<pair<int, double> > > &graph, set
 
     pair<double, double> avg_median_distances = find_average_and_median_distance(local_distances);
 
-    meta_out_file<<"file = "<<file<<"\n";
-    meta_out_file<<"V = "<<V<<"\n";
-    meta_out_file<<"E = "<<E<<"\n";
-    meta_out_file<<"a = "<<a<<"\n";
-    meta_out_file<<"s = "<<s<<"\n";
-    meta_out_file<<"e = "<<e<<"\n";
-    meta_out_file<<"k = "<<k<<"\n";
-    meta_out_file<<"random_call_index = "<<random_call_index<<"\n";
-    meta_out_file<<"time_in_ms = "<<duration.count()<<"\n";
-    meta_out_file<<"max_distance_from_centers = "<<local_max_distance<<"\n";
-    meta_out_file<<"max_distance_center = "<<local_max_distance_center<<"\n";
-    meta_out_file<<"average_distance = "<<avg_median_distances.first<<"\n";
-    meta_out_file<<"median_distance = "<<avg_median_distances.second<<"\n";
-    meta_out_file<<"==============================="<<"\n";
+    stringstream output;
+    output<<"==============================="<<"\n";
+    output<<"file = "<<file<<"\n";
+    output<<"V = "<<V<<"\n";
+    output<<"E = "<<E<<"\n";
+    output<<"a = "<<a<<"\n";
+    output<<"s = "<<s<<"\n";
+    output<<"e = "<<e<<"\n";
+    output<<"k = "<<k<<"\n";
+    output<<"random_call_index = "<<random_call_index<<"\n";
+    output<<"time_in_ms = "<<duration.count()<<"\n";
+    output<<"max_distance_from_centers = "<<local_max_distance<<"\n";
+    output<<"max_distance_center = "<<local_max_distance_center<<"\n";
+    output<<"average_distance = "<<avg_median_distances.first<<"\n";
+    output<<"median_distance = "<<avg_median_distances.second<<"\n";
+    output<<"==============================="<<"\n";
+    
+    if (generate_output) {
+        meta_out_file<<output.str();
+    }
+    cout<<output.str();
 
     return {local_max_distance, local_max_distance_center};
 }
