@@ -2,8 +2,14 @@
 #include "common_functions.h"
 using namespace std;
 
-set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double> > > &graph, double r, bool compute_starting_point = false) {
-    
+// find_maximal_distance_r_independent_set: Returns a set of nodes such that the distance between any two nodes is greater than r.
+set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double> > > &graph, double r, bool compute_starting_point = false);
+
+// k_centers_using_mdri: uses Maximal distance-r independent set to find k centers.
+set<int> k_centers_using_mdri(vector<vector<pair<int, double> > > &graph, int k, int s);
+
+
+set<int> find_maximal_distance_r_independent_set(vector<vector<pair<int, double> > > &graph, double r, bool compute_starting_point) {
     set<int> S; // The distance-r independent set
     
     vector<int> T_list; // Set of elements that not yet processed

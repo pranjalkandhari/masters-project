@@ -13,7 +13,7 @@ vector<int> list_of_a = {1, 2, 3};
 // Starting point of the algorithm, 1: Random, 2: Choosen
 vector<int> list_of_s = {1, 2};
 
-// Set of k values
+// List of k values
 vector<int> list_of_k = {1, 5, 10, 20, 50, 100, 500, 1000, 10000};
 
 int NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS = 10;
@@ -27,8 +27,10 @@ bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
 bool GENERATE_OUTPUT = false;
 
 
+// find_k_centers: calls the algorithms to find k centers. Returns a set with k nodes (centers).
 set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a, int s);
 
+// haversine: calculates the haversine distance between two points
 double haversine(double lat1, double lon1, double lat2, double lon2);
 
 void generate_output_file(map<int, pair<double, double> > &vertex_coordinate_map, set<int> &k_centers, string output_file_path, 
@@ -43,6 +45,7 @@ pair<double, int> write_metadata(vector<vector<pair<int, double> > > &graph, set
 
 pair<double, double> find_average_and_median_distance(vector<double> local_distances);
 
+// is_already_processed: checks if the output for the configuration already exists to avoid re-runs
 bool is_already_processed(set<string> existing_output_files, string file, int a, int s, int k);
 
 
@@ -80,10 +83,10 @@ int main() {
             }
         }
 
-        // Sort file names alphabetically
+        // Sort file names alphabetically:
         sort(graph_files.begin(), graph_files.end());
 
-        // Print sorted file names
+        // Print sorted file names:
         cout << "Sorted .txt files:\n";
         for (const auto &file : graph_files) {
             cout << file << endl;
@@ -152,7 +155,7 @@ int main() {
         
                     // Now our graph and vertex_coordinate_map are ready.
 
-                    // Making multiple random calls.
+                    // Making multiple random calls: NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS
                     set<int> best_k_centers;
                     
                     double minimum_max_distance = numeric_limits<double>::max();
@@ -172,12 +175,13 @@ int main() {
                     
                     for (int random_call = 1; random_call <= NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS; random_call++) {
                         auto start = chrono::high_resolution_clock::now();
+                        // Find k centers for the given configuration:
                         set<int> k_centers = find_k_centers(graph, k, a, s);
                         auto end = chrono::high_resolution_clock::now();
                         chrono::milliseconds duration = chrono::duration_cast<chrono::milliseconds>(end - start);
 
                         if (a == 1) {
-                            // Sequentially addition of nodes to k_centers.
+                            // Sequentially addition of nodes to k_centers ( e(ending) 1):
                             set<int> k_centers_e1 = k_centers;
                             auto start_e1 = chrono::high_resolution_clock::now();
                             for (int node=0; node<graph.size() && k_centers_e1.size()<k; node++) {
@@ -189,7 +193,7 @@ int main() {
                             pair<double, double> max_distance_e1_pair = write_metadata(graph, k_centers_e1, meta_out_file, file,
                             V, E, a, s, 1, k, random_call, duration + duration_e1, distances, GENERATE_OUTPUT);
 
-                            // Adding nodes based on max distance 
+                            // Adding nodes based on max distance (e(ending) 2):
                             set<int> k_centers_e2 = k_centers;
                             vector<double> distances_from_centers(graph.size(), numeric_limits<double>::max());
                             for (int center: k_centers) {
@@ -264,7 +268,6 @@ int main() {
 }
 
 
-// Returns a vector with k nodes: k centers.
 set<int> find_k_centers(vector<vector<pair<int, double> > > &graph, int k, int a, int s) {
     if (k == 0) {
         return set<int>();
