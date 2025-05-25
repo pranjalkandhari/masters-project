@@ -2,6 +2,7 @@
 #include "common_functions.h"
 using namespace std;
 
+
 set<int> gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, int s) {
     // Finding k centers using Gonzalez's ALgorithm:
     int starting_point = 0;
@@ -15,10 +16,10 @@ set<int> gonzalez_algorithm(vector<vector<pair<int, double> > > &graph, int k, i
         // Using radnom index.
         starting_point = dist(gen);
     } else if (s == 2) {
+        // Finding a good starting point
         starting_point = find_good_starting_node(graph);
     }
 
-    // Adding starting node to k_centers:
     set<int> k_centers;
     vector<double> distances(graph.size(), numeric_limits<double>::max()); // Array of distances
     

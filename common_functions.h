@@ -3,7 +3,15 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-inline void dijkstra(vector<vector<pair<int, double> > > &graph, int src, vector<double> &distances) {
+
+// dijkstra implements the Dijkstra's algorithm.
+void dijkstra(vector<vector<pair<int, double> > > &graph, int src, vector<double> &distances);
+
+// find_good_starting_node finds a node that might be a good candidate to include in the k-centers.
+int find_good_starting_node (vector<vector<pair<int, double> > > &graph);
+
+
+void dijkstra(vector<vector<pair<int, double> > > &graph, int src, vector<double> &distances) {
     
     set<int> set_A; // Set of nodes whos shortest distance has been found.
 
