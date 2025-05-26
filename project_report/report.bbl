@@ -1,4 +1,4 @@
-\begin{thebibliography}{2}
+\begin{thebibliography}{4}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -15,11 +15,27 @@ A.~Abboud, V.~Cohen-Addad, E.~Lee, and P.~Manurangsi.
 \newblock \doi{10.1137/1.9781611977585.ch14}.
 \newblock URL \url{https://epubs.siam.org/doi/10.1137/1.9781611977585.ch14}.
 
+\bibitem[Dijkstra(1959)]{Dijkstra1959}
+E.~W. Dijkstra.
+\newblock A note on two problems in connexion with graphs.
+\newblock \emph{Numerische Mathematik}, 1:\penalty0 269--271, 1959.
+\newblock \doi{10.1007/BF01386390}.
+\newblock URL \url{https://doi.org/10.1007/BF01386390}.
+
 \bibitem[Gonzalez(1985)]{Gonzalez1985}
 T.~F. Gonzalez.
 \newblock Clustering to minimize the maximum intercluster distance.
 \newblock \emph{Theoretical Computer Science}, 38:\penalty0 293--306, 1985.
 \newblock \doi{10.1016/0304-3975(85)90224-5}.
 \newblock URL \url{https://doi.org/10.1016/0304-3975(85)90224-5}.
+
+\bibitem[Thorup(2005)]{Thorup2005}
+M.~Thorup.
+\newblock Quick $k$-median, $k$-center, and facility location for sparse
+  graphs.
+\newblock \emph{SIAM Journal on Computing}, 34\penalty0 (2):\penalty0 405--432,
+  2005.
+\newblock \doi{10.1137/S0097539701388884}.
+\newblock URL \url{https://doi.org/10.1137/S0097539701388884}.
 
 \end{thebibliography}

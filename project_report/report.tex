@@ -19,15 +19,15 @@
 \input{project_title}
 
 \begin{abstract}
-	The $k$-Center problem on a graph is an optimization problem where, given $n$ nodes, the goal is to select $k$ centers such that the maximum distance between any node and its nearest center is minimized. In has applications in facility location, clustering, and network design. While obtaining a $(2 - \varepsilon)$-approximation is NP-hard for any $\varepsilon > 0$, recent research has focused on improving the practical performance of 2-approximation and $(2 + \varepsilon)$-approximation algorithms in sparse graphs for $\varepsilon > 0$. In this project, we implemented and evaluated three algorithms from the paper \textit{On the Fine-Grained Complexity of Approximating $k$-Center in Sparse Graphs}: (1) the Maximal Distance-$r$ Independent (MDRI) set-based algorithm, (2) the classic Gonzalez algorithm, and (3) an $\alpha$-approximate version of Gonzalez’s algorithm. The implementation included optimized data structures and lazy Dijkstra updates to achieve the theoretical runtime bounds. To compare the algorithms, we conducted an experimental evaluation over set of road networks with average degree 2.15 and the results were visualized . These results demonstrate trade-offs between solution quality and efficiency, and highlight that the $\alpha$-Gonzalez approach—offer best performance with good practical approximations.
+	The $k$-center problem on a graph is an optimization problem where, given $n$ nodes, the goal is to select $k$ centers such that the maximum distance between any node and its nearest center is minimized. In has applications in facility location, clustering, and network design. While obtaining a $(2 - \varepsilon)$-approximation is NP-hard for any $\varepsilon > 0$, recent research has focused on improving the practical performance of 2-approximation and $(2 + \varepsilon)$-approximation algorithms in sparse graphs for $\varepsilon > 0$. In this project, we implemented and evaluated three algorithms from the paper \textit{On the Fine-Grained Complexity of Approximating $k$-Center in Sparse Graphs}: (1) the Maximal Distance-$r$ Independent (MDRI) set-based algorithm, (2) the classic Gonzalez algorithm, and (3) an $\alpha$-approximate version of Gonzalez’s algorithm. The implementation included optimized data structures and lazy Dijkstra updates to achieve the theoretical runtime bounds. To compare the algorithms, we conducted an experimental evaluation over set of road networks with average degree 2.15 and the results were visualized . These results demonstrate trade-offs between solution quality and efficiency, and highlight that the $\alpha$-Gonzalez approach—offer best performance with good practical approximations.
 \end{abstract}
 
 
 \section{Introduction}
 % The Introduction is meant to lead the reader into the task at hand. State the motivation and purpose of your project, and name the achieved goals.
-The problem addressed in this project is the $k$-Center problem on a graph, which is defined as follows: given a weighted undirected graph $G = (V, E, w)$ and an integer $k$, the goal is to select a set $S$ of $k$ vertices that minimizes the maximum distance from any vertex in the graph to its nearest center in $S$. Formally, we aim to minimize $\max_{v \in V} d_G(S, v)$, where $d_G$ is the shortest path distance in the graph. The optimal value is denoted as $\text{OPT}_{G,k} := \min_{|S|=k} \max_{v \in V} d_G(S, v)$~\cite{Abboud2023}.
+The problem addressed in this project is the $k$-center problem on a graph, which is defined as follows: given a weighted undirected graph $G = (V, E, w)$ and an integer $k$, the goal is to select a set $S$ of $k$ vertices that minimizes the maximum distance from any vertex in the graph to its nearest center in $S$. Formally, we aim to minimize $\max_{v \in V} d_G(S, v)$, where $d_G$ is the shortest path distance in the graph. The optimal value is denoted as $\text{OPT}_{G,k} := \min_{|S|=k} \max_{v \in V} d_G(S, v)$~\cite{Abboud2023}.
 
-The motivation for this problem comes from the practical importance of the $k$-Center problem in areas such as facility location, clustering, and network design, where minimizing the maximum distance between users and service points is critical. While the problem is well known to be NP-hard, approximation algorithms offer practical solutions. In particular, recent work has focused on developing efficient algorithms for sparse graphs, which are common in real-world networks such as road maps and communication systems.
+The motivation for this problem comes from the practical importance of the $k$-center problem in areas such as facility location, clustering, and network design, where minimizing the maximum distance between users and service points is critical. While the problem is well known to be NP-hard, approximation algorithms offer practical solutions. In particular, recent work has focused on developing efficient algorithms for sparse graphs, which are common in real-world networks such as road maps and communication systems.
 
 The following techniques were used to solve this problem:
 \subsection*{Distance-$r$ Independent Set}
@@ -57,14 +57,14 @@ and add $v$ to $S$.
 
 The $\alpha$-Approximate Gonzalez’s algorithm is a faster variant of the original Gonzalez’s algorithm. Instead of selecting the exact farthest vertex from the current set $S$ in each iteration, this algorithm selects a vertex that is at least a $1/\alpha$ fraction as far, where $\alpha \geq 1$ is the approximation factor.
 
-This relaxation allows the algorithm to reduce the runtime while still maintaining reasonable approximation guarantees. The resulting solution is no longer a strict 2-approximation, but an $2 \cdot \alpha$-approximation for the $k$-Center problem.
+This relaxation allows the algorithm to reduce the runtime while still maintaining reasonable approximation guarantees. The resulting solution is no longer a strict 2-approximation, but an $2 \cdot \alpha$-approximation for the $k$-center problem.
 
 
 \section{Preliminaries}
 % The preliminaries provide the reader with necessary background information. In this section the basic algorithms and the ideas behind them are explained.
 \subsection{Dijkstra's Algorithm}
 
-We briefly recall Dijkstra’s algorithm, which is used as a subroutine in all the algorithms implemented in this project. The algorithm requires a priority queue data structure that supports three operations: decreasing the key (denoted by \texttt{DecreaseKey}$(k, v)$), finding the minimum key (denoted by \texttt{FindMin}()), and removing the key-value pair with the minimum key (denoted by \texttt{DeleteMin}()). A Fibonacci heap can implement these operations with amortized time complexity $O(1)$ for \texttt{DecreaseKey} and \texttt{FindMin}, and $O(\log n)$ for \texttt{DeleteMin}. But in practice Fibonacci heap is slower than a standard heap so which has time complexity of $O(1)$ for \texttt{FindMin} and $O(\log n)$ for \texttt{DecreaseKey} and \texttt{DeleteMin}.
+We briefly recall Dijkstra’s algorithm \cite{Dijkstra1959}, which is used as a subroutine in all the algorithms implemented in this project. The algorithm requires a priority queue data structure that supports three operations: decreasing the key (denoted by \texttt{DecreaseKey}$(k, v)$), finding the minimum key (denoted by \texttt{FindMin}()), and removing the key-value pair with the minimum key (denoted by \texttt{DeleteMin}()). A Fibonacci heap can implement these operations with amortized time complexity $O(1)$ for \texttt{DecreaseKey} and \texttt{FindMin}, and $O(\log n)$ for \texttt{DeleteMin}. But in practice Fibonacci heap is slower than a standard heap so which has time complexity of $O(1)$ for \texttt{FindMin} and $O(\log n)$ for \texttt{DecreaseKey} and \texttt{DeleteMin}.
 
 We use a variant of Dijkstra’s algorithm where an array $d$ of current shortest distances from a given source or set of sources is passed as input.
 
@@ -90,7 +90,7 @@ We use a variant of Dijkstra’s algorithm where an array $d$ of current shortes
 \end{algorithm}
 
 \subsection{Binary Search}
-Binary search is a classic algorithm for finding a target value within a sorted range. It operates by repeatedly dividing the search interval in half and selecting the subinterval that may contain the solution. In the context of the $k$-Center problem, binary search is used to find the minimum radius $r$ such that a distance-$r$ independent set of size at most $k$ exists.
+Binary search is a classic algorithm for finding a target value within a sorted range. It operates by repeatedly dividing the search interval in half and selecting the subinterval that may contain the solution. In the context of the $k$-center problem, binary search is used to find the minimum radius $r$ such that a distance-$r$ independent set of size at most $k$ exists.
 
 This method assumes access to a decision procedure that, given a candidate radius $r$, determines whether the current algorithm can cover the graph using $k$ or fewer centers with that radius. By applying binary search on $r$, we can efficiently approximate the smallest possible value that still yields a valid solution.
 
@@ -117,23 +117,220 @@ This method assumes access to a decision procedure that, given a candidate radiu
 
 
 
+%\section{Algorithm \& Implementation}
+%This section provides information about the actually used algorithms and their respective implementations. It should roughly cover the following three topics:
+%\begin{itemize}
+%	\item \textbf{Advanced Algorithm:}\\
+%		Give and explain the advanced algorithms that you used, and compare them to the basic algorithms.
+%	\item \textbf{Implementation:}\\
+%		Explain how you implemented these algorithms and state what external libraries you used.
+%	\item \textbf{Algorithm Engineering Concepts:}\\
+%		State the algorithm engineering concepts that you used and explain why they were helpful (if applicable).
+%\end{itemize}
+
 \section{Algorithm \& Implementation}
-This section provides information about the actually used algorithms and their respective implementations. It should roughly cover the following three topics:
+
+We implemented the following three algorithms for approximating the $k$-center problem in sparse graphs. Each algorithm was evaluated under two different initialization strategies:
+
+\begin{enumerate}
+	\item \textbf{Random Start:} The basic version, as described in~\cite{Abboud2023}, where the starting node is chosen uniformly at random.
+	
+	\item \textbf{Heuristic Start:} A modified version where the starting node is selected based on a heuristic. Specifically, Dijkstra’s algorithm is run from three randomly chosen nodes, and the node with the smallest maximum distance to all other nodes is selected. This node is likely to be more centrally located, possibly making it a better candidate for the initial center compared to a purely random choice. The procedure is formalized in the algorithm below.
+\end{enumerate}
+
+\begin{algorithm}[H]
+	\caption{Find Good Starting Node}
+	\textbf{Input:} Weighted graph $G = (V, E, w)$\\
+	\textbf{Output:} A good starting node with small max-distance to all others
+	\begin{algorithmic}[1]
+		\Procedure{FindGoodStartingNode}{$G$}
+		\State $dijkstra\_tries \gets 3$
+		\State $starting\_node \gets 0$
+		\State $min\_max\_distance \gets \infty$
+		\While{$dijkstra\_tries > 0$}
+		\State $v \gets$ Random node from $V$
+		\State $d \gets$ array of size $|V|$ initialized to $\infty$
+		\State \Call{Dijkstra}{$G, v, d$}
+		\State $max\_dist \gets \max\limits_{u \in V} d[u]$
+		\If{$max\_dist < min\_max\_distance$}
+		\State $min\_max\_distance \gets max\_dist$
+		\State $starting\_node \gets v$
+		\EndIf
+		\State $dijkstra\_tries \gets dijkstra\_tries - 1$
+		\EndWhile
+		\State \Return $starting\_node$
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+
+
+\subsection*{Maximal Distance-$r$ Independent Set (MDRI)}
+This algorithm is based on computing a distance-$r$ independent set, where the value of $r$ is found using binary search. A set is considered distance-$r$ independent if all pairs of nodes in the set are more than distance $r$ apart. A set is considered a maximal distance-$r$ independent set if no additional node can be added without violating the distance-$r$ independence property.
+
+By definition, if we consider a maximal distance-$r$ independent set as our set of $k$ centers, we can ensure that the maximum distance from any node to its nearest center is at most $r$ (since maximality ensures that no node is at a distance greater than $r$ from the set). Therefore, the goal is to find the largest feasible value of $r$ such that the corresponding maximal distance-$r$ independent set has size at most $k$. This can be achieved using binary search (see Algorithm 2).
+
+The following algorithm for computing a maximal distance-$r$ independent set is based on the method described in~\cite{Abboud2023}.
+
+\begin{algorithm}[H]
+	\caption{Maximal Distance-$r$ Independent Set Algorithm}
+	\textbf{Inputs:} Weighted graph $G = (V, E, w)$, target distance $r$\\
+	\textbf{Output:} A maximal distance-$r$ independent set $S$
+	\begin{algorithmic}[1]
+		\Procedure{$r$-IndSet}{$G, r$}
+		\State $S \gets \emptyset$ \Comment{Distance-$r$ Independent Set}
+		\State $T \gets V$ \Comment{Candidate Set}
+		\State $d \gets$ array of size $|V|$ with all values set to $\infty$ \Comment{Distance array}
+		\While{$T$ is not empty}
+		\State $v \gets$ Random element from $T$
+		\State $T \gets T \setminus \{v\}$
+		\If{$d_v > r$}
+		\State $S \gets S \cup \{v\}$ \Comment{Include $v$ in the independent set}
+		\State \Call{Dijkstra}{$G, v, d$}
+		\EndIf
+		\EndWhile
+		\State \Return $S$
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+The MDRI approach was also implemented using a heuristic starting point, which is computed by the \textsc{FindGoodStartingNode} method described in Algorithm~3. The corresponding algorithm is presented below:
+
+
+\begin{algorithm}[H]
+	\caption{Maximal Distance-$r$ Independent Set Algorithm with heuristic starting point}
+	\textbf{Inputs:} Weighted graph $G = (V, E, w)$, target distance $r$\\
+	\textbf{Output:} A maximal distance-$r$ independent set $S$
+	\begin{algorithmic}[1]
+		\Procedure{$r$-IndSetHueristic}{$G, r$}
+		\State $S \gets \emptyset$ \Comment{Distance-$r$ Independent Set}
+		\State $T \gets V$ \Comment{Candidate Set}
+		\State $d \gets$ array of size $|V|$ with all values set to $\infty$ \Comment{Distance array}
+		\State $v \gets$  $FindGoodStartingNode(G)$
+		\State $T \gets T \setminus \{v\}$
+		\State $S \gets S \cup \{v\}$ \Comment{Include $v$ in the independent set}
+		\State \Call{Dijkstra}{$G, v, d$}
+		\While{$T$ is not empty}
+		\State $v \gets$ Random element from $T$
+		\State $T \gets T \setminus \{v\}$
+		\If{$d_v > r$}
+		\State $S \gets S \cup \{v\}$ \Comment{Include $v$ in the independent set}
+		\State \Call{Dijkstra}{$G, v, d$}
+		\EndIf
+		\EndWhile
+		\State \Return $S$
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+\subsubsection*{Time complexity:}
+The maximal distance-$r$ independent set algorithm (see Algorithm~4) runs in time $\mathcal{O}(n \log^2 n + m \log n)$, as shown by~\cite{Abboud2023}. Hence, the total time to find the $k$-centers using binary search is $\mathcal{O}((m + n \log n) \log n \log(n / \varepsilon))$ for a $(2+\epsilon)-approximation$ of the $k$-center problem, where $\epsilon > 0$.
+
+Note that this complexity analysis assumes that the \texttt{DecreaseKey} operation in Dijkstra's algorithm runs in $\mathcal{O}(1)$ time, which holds when using a Fibonacci heap. However, since standard binary heaps are often faster in practice, we used a standard heap implementation. This adds a $\log n$ factor to our time complexity, matching the complexity given by~\cite{Thorup2005}. 
+
+Despite this, our algorithm is simpler to implement and is likely to be faster in practice due to its simplicity—although we did not implement the algorithm from~\cite{Thorup2005}, so this cannot be confirmed with certainty.
+
+
+\subsection*{Gonzalez's Algorithm}
+
+This is a classic 2-approximation algorithm for the $k$-center problem. It starts from an initial center and iteratively selects the node that is farthest from the current set of centers. This greedy approach ensures that the selected centers are well spread out, leading to a worst-case 2-approximation as shown in \cite{Abboud2023}. The procedure is detailed below:
+
+\begin{algorithm}[H]
+	\caption{Gonzalez's Algorithm}
+	\textbf{Inputs:} Weighted graph $G = (V, E, w)$\\
+	\textbf{Output:} $k$ centers set $S$
+	\begin{algorithmic}[1]
+		\Procedure{GonzalezAlgorithm}{$G, k$}
+		\State $S \gets \emptyset$ \Comment{$k$-centers set}
+		\State $d \gets$ array of size $|V|$ with all values set to $\infty$ \Comment{Distance array}
+		\State $v \gets$ Random node from $G$
+		\While{$|S| < k$}
+		\State $S \gets S \cup \{v\}$
+		\State $maxDistance \gets -1$ 
+		\State $furthestNode \gets -1$ 
+		\For{each $u \in V$}
+		\If{$d[v] > maxDistance$}
+		\State $maxDistance \gets d[u]$
+		\State $furthestNode \gets u$ 
+		\EndIf
+		\EndFor
+		\State $v \gets$ $furthestNode$
+		\EndWhile
+		\State \Return $S$
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+The Gonzalez's Algorithm was also implemented using a heuristic starting point, which is computed by the \textsc{FindGoodStartingNode} method described in Algorithm~3. The corresponding algorithm is presented below:
+
+\begin{algorithm}[H]
+	\caption{Gonzalez's Algorithm with heuristic starting point}
+	\textbf{Inputs:} Weighted graph $G = (V, E, w)$\\
+	\textbf{Output:} $k$ centers set $S$
+	\begin{algorithmic}[1]
+		\Procedure{GonzalezAlgorithmHueristic}{$G, k$}
+		\State $S \gets \emptyset$ \Comment{$k$-centers set}
+		\State $d \gets$ array of size $|V|$ with all values set to $\infty$ \Comment{Distance array}
+		\State $v \gets$  $FindGoodStartingNode(G)$
+		\While{$|S| < k$}
+		\State $S \gets S \cup \{v\}$
+		\State $maxDistance \gets -1$ 
+		\State $furthestNode \gets -1$ 
+		\For{each $u \in V$}
+		\If{$d[v] > maxDistance$}
+		\State $maxDistance \gets d[u]$
+		\State $furthestNode \gets u$ 
+		\EndIf
+		\EndFor
+		\State $v \gets$ $furthestNode$
+		\EndWhile
+		\State \Return $S$
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+\subsubsection*{Time complexity:}
+
+
+\subsection*{$\alpha$-Approximate Gonzalez's Algorithm}
+
+This variant of Gonzalez’s algorithm relaxes the requirement to pick the exact farthest node in each iteration. Instead, it selects a node whose distance is within a factor of $\alpha$ of the maximum. This approximation leads to a faster implementation, especially on large graphs, and offers a $(2 \cdot \alpha)$-approximation. The trade-off is a small loss in accuracy in exchange for significantly improved runtime.
+
+
+All three algorithms rely on Dijkstra’s algorithm for computing shortest paths, which is central to evaluating distances from centers to other vertices.
+
+\subsection*{Implementation Details}
+
+The algorithms were implemented in C++, with an emphasis on performance and scalability to large graphs. The implementation uses the STL \texttt{priority\_queue} for Dijkstra’s algorithm. For fast graph input and output, adjacency lists were used along with efficient parsing utilities.
+
+To avoid recomputing distances from scratch during center selection, distance arrays were reused and updated incrementally. Special care was taken to avoid unnecessary heap operations by lazily updating distance values in the priority queue.
+
+Graph instances were read from preprocessed input files representing real-world road networks with low average degree (around 2.15). All experiments were run on a Linux-based system with a modern CPU and sufficient RAM.
+
+\subsection*{Algorithm Engineering Concepts}
+
+To improve practical runtime, the following engineering techniques were applied:
+
 \begin{itemize}
-	\item \textbf{Advanced Algorithm:}\\
-		Give and explain the advanced algorithms that you used, and compare them to the basic algorithms.
-	\item \textbf{Implementation:}\\
-		Explain how you implemented these algorithms and state what external libraries you used.
-	\item \textbf{Algorithm Engineering Concepts:}\\
-		State the algorithm engineering concepts that you used and explain why they were helpful (if applicable).
+	\item \textbf{Lazy Dijkstra Updates:} Instead of clearing and rebuilding the heap at each step, previously computed distances were reused where possible, and updates were only made when required.
+	\item \textbf{Efficient Memory Layout:} Adjacency lists and distance arrays were stored using contiguous memory to maximize cache performance.
+	\item \textbf{Early Termination:} In MDRI, the binary search loop was terminated early if a feasible radius was found for the given $k$.
+	\item \textbf{Profiling and Optimization:} Execution time for each component was measured and bottlenecks (e.g., repeated heap operations) were optimized.
 \end{itemize}
+
+These optimizations allowed the algorithms to scale to large sparse graphs efficiently while preserving approximation guarantees.
+
 
 \section{Experimental Evaluation}
 In this section, the experimental setup is described and the results are presented.
 
 \subsection{Data and Hardware}%
 \label{sub:Data and Hardware}
-Here, the input data and the applied parameters are described. Further, information about the underlying hardware such as main memory and CPU is provided.
+
+The experiments were conducted on road network graphs take from Open Street Maps, with an average degree of approximately $2.15$.
+
+The computations were performed on a machine equipped with an \textbf{AMD Ryzen 7 3700X} 8-Core Processor with a base clock speed of \textbf{3.6\,GHz}, and \textbf{125\,GiB} of RAM.
+
 
 \subsection{Results}%
 \label{sub:Results}
@@ -151,10 +348,14 @@ To visualize the results we recommend one of the following graphing tools:
 \section{Discussion and Conclusion}
 In this section, the results are discussed and interpreted. Finally, the work is summarized shortly.
 
-\section{References}
-The references list the external resources used in the work at hand. \LaTeX$ $  offers special ways to list those resources. In this template the references are stored in the 'refs.bib' file and can be referenced with the '\textbackslash$ $cite\{REF\}' command, where REF is a label defined in the .bib file. This example shows how such a reference looks like: \cite{exa}.
+%\section{References}
+%The references list the external resources used in the work at hand. \LaTeX$ $  offers special ways to list those resources. In this template the references are stored in the 'refs.bib' file and can be referenced with the '\textbackslash$ $cite\{REF\}' command, where REF is a label defined in the .bib file. This example shows how such a reference looks like: \cite{exa}.
 
+\section{References}
+\renewcommand{\refname}{}  % prevent duplicate "References" title
 \bibliographystyle{abbrvnat}
 \bibliography{refs}
+
+
 
 \end{document}
