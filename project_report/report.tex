@@ -4,6 +4,10 @@
 \usepackage[utf8]{inputenc}
 \usepackage{hyperref}
 \usepackage{natbib}
+\usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
 
 \newcommand{\aetitle}{Approximation Algorithms for k-Center in Sparse Graphs} % Title of the report
 \newcommand{\studentOne}{Pranjal Kandhari} % Name 1
@@ -15,15 +19,103 @@
 \input{project_title}
 
 \begin{abstract}
-    HELLO! The abstract gives a short summary of the project. Begin by stating the motivation of the research at hand, describe the problem and shortly describe what methods you used to solve this problem. Finally, name the most important findings and provide a brief conclusion of your work.
+	The $k$-Center problem on a graph is an optimization problem where, given $n$ nodes, the goal is to select $k$ centers such that the maximum distance between any node and its nearest center is minimized. In has applications in facility location, clustering, and network design. While obtaining a $(2 - \varepsilon)$-approximation is NP-hard for any $\varepsilon > 0$, recent research has focused on improving the practical performance of 2-approximation and $(2 + \varepsilon)$-approximation algorithms in sparse graphs for $\varepsilon > 0$. In this project, we implemented and evaluated three algorithms from the paper \textit{On the Fine-Grained Complexity of Approximating $k$-Center in Sparse Graphs}: (1) the Maximal Distance-$r$ Independent (MDRI) set-based algorithm, (2) the classic Gonzalez algorithm, and (3) an $\alpha$-approximate version of Gonzalez’s algorithm. The implementation included optimized data structures and lazy Dijkstra updates to achieve the theoretical runtime bounds. To compare the algorithms, we conducted an experimental evaluation over set of road networks with average degree 2.15 and the results were visualized . These results demonstrate trade-offs between solution quality and efficiency, and highlight that the $\alpha$-Gonzalez approach—offer best performance with good practical approximations.
 \end{abstract}
 
 
 \section{Introduction}
-The Introduction is meant to lead the reader into the task at hand. State the motivation and purpose of your project, and name the achieved goals.
+% The Introduction is meant to lead the reader into the task at hand. State the motivation and purpose of your project, and name the achieved goals.
+The problem addressed in this project is the $k$-Center problem on a graph, which is defined as follows: given a weighted undirected graph $G = (V, E, w)$ and an integer $k$, the goal is to select a set $S$ of $k$ vertices that minimizes the maximum distance from any vertex in the graph to its nearest center in $S$. Formally, we aim to minimize $\max_{v \in V} d_G(S, v)$, where $d_G$ is the shortest path distance in the graph. The optimal value is denoted as $\text{OPT}_{G,k} := \min_{|S|=k} \max_{v \in V} d_G(S, v)$~\cite{Abboud2023}.
+
+The motivation for this problem comes from the practical importance of the $k$-Center problem in areas such as facility location, clustering, and network design, where minimizing the maximum distance between users and service points is critical. While the problem is well known to be NP-hard, approximation algorithms offer practical solutions. In particular, recent work has focused on developing efficient algorithms for sparse graphs, which are common in real-world networks such as road maps and communication systems.
+
+The following techniques were used to solve this problem:
+\subsection*{Distance-$r$ Independent Set}
+
+A set $S$ is said to be a \textit{distance-$r$ independent set} if
+\[
+\min_{u, v \in S, u \neq v} d_G(u, v) > r.
+\]
+Furthermore, a distance-$r$ independent set is said to be \textit{maximal} if no additional vertex can be added to it while keeping it a distance-$r$ independent set.
+
+By definition, any maximal distance-$r$ independent set $S$ satisfies
+\[
+\max_{v \in V} d_G(S, v) \leq r.
+\]
+It is known that any maximal distance-$(2 \cdot \text{OPT}_{G,k})$ independent set has size at most $k$ \cite{Abboud2023}. Therefore, by binary searching on $r$, one can compute a 2-approximation of $k$-center via $O(\log n)$ invocations of an algorithm that computes a maximal distance-$r$ independent set.
+
+\subsection*{Gonzalez's Algorithm}
+
+In Gonzalez’s algorithm \cite{Gonzalez1985}, we start with $S = \{v\}$ for an arbitrary vertex $v$. In each iteration, we pick
+\[
+v \in \arg\max_{v \in V} d_G(S, v)
+\]
+and add $v$ to $S$.
+
+
+\subsection*{$\alpha$-Approximate Gonzalez’s Algorithm}
+
+The $\alpha$-Approximate Gonzalez’s algorithm is a faster variant of the original Gonzalez’s algorithm. Instead of selecting the exact farthest vertex from the current set $S$ in each iteration, this algorithm selects a vertex that is at least a $1/\alpha$ fraction as far, where $\alpha \geq 1$ is the approximation factor.
+
+This relaxation allows the algorithm to reduce the runtime while still maintaining reasonable approximation guarantees. The resulting solution is no longer a strict 2-approximation, but an $2 \cdot \alpha$-approximation for the $k$-Center problem.
+
 
 \section{Preliminaries}
-The preliminaries provide the reader with necessary background information. In this section the basic algorithms and the ideas behind them are explained.
+% The preliminaries provide the reader with necessary background information. In this section the basic algorithms and the ideas behind them are explained.
+\subsection{Dijkstra's Algorithm}
+
+We briefly recall Dijkstra’s algorithm, which is used as a subroutine in all the algorithms implemented in this project. The algorithm requires a priority queue data structure that supports three operations: decreasing the key (denoted by \texttt{DecreaseKey}$(k, v)$), finding the minimum key (denoted by \texttt{FindMin}()), and removing the key-value pair with the minimum key (denoted by \texttt{DeleteMin}()). A Fibonacci heap can implement these operations with amortized time complexity $O(1)$ for \texttt{DecreaseKey} and \texttt{FindMin}, and $O(\log n)$ for \texttt{DeleteMin}. But in practice Fibonacci heap is slower than a standard heap so which has time complexity of $O(1)$ for \texttt{FindMin} and $O(\log n)$ for \texttt{DecreaseKey} and \texttt{DeleteMin}.
+
+We use a variant of Dijkstra’s algorithm where an array $d$ of current shortest distances from a given source or set of sources is passed as input.
+
+\begin{algorithm}[H]
+	\caption{Dijkstra's Algorithm}
+	\textbf{Inputs:} Weighted graph $G = (V, E, w)$, Starting vertex $v^*$, Array of distances $d$
+	\begin{algorithmic}[1]
+		\Procedure{Dijkstra}{$G$, $v^*$, $d$}
+		\State $d_{v^*} \gets 0$
+		\State $Q \gets$ Priority queue with single pair $(v^*, 0)$
+		\While{$Q$ is not empty}
+		\State $(u, d_u) \gets Q.\texttt{FindMin}()$
+		\State $Q.\texttt{DeleteMin}()$
+		\For{each edge $(u, v) \in E$}
+		\If{$d_v > d_u + w(u, v)$}
+		\State $d_v \gets d_u + w(u, v)$
+		\State $Q.\texttt{DecreaseKey}((v, d_v))$
+		\EndIf
+		\EndFor
+		\EndWhile
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+\subsection{Binary Search}
+Binary search is a classic algorithm for finding a target value within a sorted range. It operates by repeatedly dividing the search interval in half and selecting the subinterval that may contain the solution. In the context of the $k$-Center problem, binary search is used to find the minimum radius $r$ such that a distance-$r$ independent set of size at most $k$ exists.
+
+This method assumes access to a decision procedure that, given a candidate radius $r$, determines whether the current algorithm can cover the graph using $k$ or fewer centers with that radius. By applying binary search on $r$, we can efficiently approximate the smallest possible value that still yields a valid solution.
+
+\begin{algorithm}[H]
+	\caption{Binary Search}
+	\textbf{Inputs:} Lower bound $L$, Upper bound $R$, Decision function \texttt{IsFeasible}$(r)$
+	\begin{algorithmic}[1]
+		\Procedure{BinarySearch}{$L$, $R$, $\texttt{IsFeasible}$}
+		\State $ANSWER \gets -1$
+		\While{$L < R$}
+		\State $M \gets \lfloor (L + R)/2 \rfloor$
+		\If{\texttt{IsFeasible}$(M)$}
+		\State $R \gets M - 1$
+		\State $ANSWER \gets M$
+		\Else
+		\State $L \gets M + 1$
+		\EndIf
+		\EndWhile
+		\State \Return $ANSWER$
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+
+
 
 \section{Algorithm \& Implementation}
 This section provides information about the actually used algorithms and their respective implementations. It should roughly cover the following three topics:

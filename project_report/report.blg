@@ -3,44 +3,46 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: report.aux
 The style file: abbrvnat.bst
 Database file #1: refs.bib
-You've used 1 entry,
+Warning--I didn't find a database entry for "exa"
+You've used 2 entries,
             2773 wiz_defined-function locations,
-            596 strings with 4582 characters,
-and the built_in function-call counts, 316 in all, are:
-= -- 23
-> -- 10
-< -- 1
-+ -- 4
-- -- 3
-* -- 15
-:= -- 52
-add.period$ -- 2
-call.type$ -- 1
-change.case$ -- 4
-chr.to.int$ -- 1
-cite$ -- 2
-duplicate$ -- 15
-empty$ -- 33
-format.name$ -- 4
-if$ -- 62
+            614 strings with 5106 characters,
+and the built_in function-call counts, 1161 in all, are:
+= -- 116
+> -- 49
+< -- 2
++ -- 17
+- -- 15
+* -- 89
+:= -- 176
+add.period$ -- 11
+call.type$ -- 2
+change.case$ -- 11
+chr.to.int$ -- 2
+cite$ -- 4
+duplicate$ -- 53
+empty$ -- 94
+format.name$ -- 17
+if$ -- 249
 int.to.chr$ -- 1
 int.to.str$ -- 1
-missing$ -- 0
-newline$ -- 12
-num.names$ -- 4
-pop$ -- 13
+missing$ -- 2
+newline$ -- 22
+num.names$ -- 8
+pop$ -- 19
 preamble$ -- 1
-purify$ -- 3
+purify$ -- 9
 quote$ -- 0
-skip$ -- 15
+skip$ -- 42
 stack$ -- 0
-substring$ -- 2
-swap$ -- 1
-text.length$ -- 0
+substring$ -- 61
+swap$ -- 12
+text.length$ -- 1
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 11
+type$ -- 22
 warning$ -- 0
-while$ -- 3
+while$ -- 11
 width$ -- 0
-write$ -- 17
+write$ -- 42
+(There was 1 warning)
