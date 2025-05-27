@@ -4,7 +4,7 @@ import json
 
 app = Flask(__name__)
 
-DATA_DIR = 'outputs'  # folder containing the data files
+DATA_DIR = 'final_output/outputs'  # folder containing the data files
 
 def trim_file_name(file):
     file_without_extention = file.split('.')[0]

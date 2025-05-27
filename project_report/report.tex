@@ -224,7 +224,7 @@ The MDRI approach was also implemented using a heuristic starting point, which i
 \end{algorithm}
 
 \subsubsection*{Time complexity:}
-The maximal distance-$r$ independent set algorithm (see Algorithm~4) runs in time $\mathcal{O}(n \log^2 n + m \log n)$, as shown by~\cite{Abboud2023}. Hence, the total time to find the $k$-centers using binary search is $\mathcal{O}((m + n \log n) \log n \log(n / \varepsilon))$ for a $(2+\epsilon)-approximation$ of the $k$-center problem, where $\epsilon > 0$.
+The maximal distance-$r$ independent set algorithm (see Algorithm~4) runs in time $$\mathcal{O}(n \log^2 n + m \log n),$$ as shown by~\cite{Abboud2023}. Hence, the total time to find the $k$-centers using binary search is $$\mathcal{O}((m + n \log n) \log n \log(n / \varepsilon)),$$ for a $(2+\epsilon)-approximation$ of the $k$-center problem, where $\epsilon > 0$.
 
 Note that this complexity analysis assumes that the \texttt{DecreaseKey} operation in Dijkstra's algorithm runs in $\mathcal{O}(1)$ time, which holds when using a Fibonacci heap. However, since standard binary heaps are often faster in practice, we used a standard heap implementation. This adds a $\log n$ factor to our time complexity, matching the complexity given by~\cite{Thorup2005}. 
 
@@ -275,7 +275,7 @@ The Gonzalez's Algorithm was also implemented using a heuristic starting point, 
 		\While{$|S| < k$}
 		\State $S \gets S \cup \{v\}$
 		\State $maxDistance \gets -1$ 
-		\State $furthestNode \gets -1$ 
+		\State $furthestNode \gets -1$
 		\For{each $u \in V$}
 		\If{$d[v] > maxDistance$}
 		\State $maxDistance \gets d[u]$
@@ -290,14 +290,131 @@ The Gonzalez's Algorithm was also implemented using a heuristic starting point, 
 \end{algorithm}
 
 \subsubsection*{Time complexity:}
+Gonzalez's algorithm involves running Dijkstra's algorithm $k$ times. Hence, the best theoretical time complexity is $$\mathcal{O}((m + n \log n)k),$$ when using a Fibonacci heap. In our implementation, which uses a standard binary heap, the time complexity becomes $$\mathcal{O}((m \log n)k).$$
+
 
 
 \subsection*{$\alpha$-Approximate Gonzalez's Algorithm}
 
-This variant of Gonzalez’s algorithm relaxes the requirement to pick the exact farthest node in each iteration. Instead, it selects a node whose distance is within a factor of $\alpha$ of the maximum. This approximation leads to a faster implementation, especially on large graphs, and offers a $(2 \cdot \alpha)$-approximation. The trade-off is a small loss in accuracy in exchange for significantly improved runtime.
+This variant of Gonzalez’s algorithm relaxes the requirement to pick the exact farthest node in each iteration. Instead, it selects a node whose distance is within a factor of $\alpha$ of the maximum. This approximation leads to a faster implementation and offers a $(2 \cdot \alpha)$-approximation as shown by \cite{Abboud2023}. The trade-off is a small loss in accuracy in exchange for improved runtime. 
+
+To implement the $\alpha$-Approximate Gonzalez's Algorithm, vertices are grouped into buckets according to their distances as mentioned in \cite{Abboud2023}; specifically, the $b$-th bucket contains all vertices with distances up to $\alpha^b$, where $\alpha = 1 + 0.5\varepsilon$ is the chosen approximation factor. It is important to maintain all nodes in their correct buckets. Additionally, the algorithm must select a random node from the non-empty bucket with the highest index.
+
+Since the implementation was done in C++, the following considerations are specific to the language:
+
+\begin{itemize}
+	\item \textbf{Why \texttt{unordered\_set} was not used:}
+		Although \texttt{unordered\_set} provides average-case $\mathcal{O}(1)$ time complexity for insertion and deletion, it does not support random access.To select a random element, it would be necessary to iterate through the set until the desired index is reached, resulting in $\mathcal{O}(n)$ time in the worst case. This would increase the overall time complexity.
+	
+	\item \textbf{Why \texttt{set} was not used:}
+		The \texttt{set} data structure keeps elements in sorted order and allows efficient searching. However, both insertion and deletion operations require $\mathcal{O}(\log n)$ time. This would introduce additional overhead.
+\end{itemize}
+
+Hence, a more efficient solution was used for managing buckets. Each bucket stores a \texttt{vector} of nodes, and a global register is maintained that maps every node to its location in the form (bucket index, position within the bucket).
+
+\begin{itemize}
+	\item \textbf{Adding a node:} To add a node to a bucket, \texttt{vector.push\_back()} is used, which operates in $\mathcal{O}(1)$ time.
+	
+	\item \textbf{Removing a specific node:} The node’s bucket and its position are retrieved from the global register. The node is removed in $\mathcal{O}(1)$ time by:
+	\begin{itemize}
+		\item Swapping the node with the last element in the vector.
+		\item Calling \texttt{vector.pop\_back()} to remove the last element.
+	\end{itemize}
+	This approach is valid because the order of elements in a bucket is not important, as selection is done uniformly at random.
+	
+	\item \textbf{Removing a random node:} A node is selected using a uniform random distribution and removed using the same constant-time strategy as above. This also works in $\mathcal{O}(1)$ time.
+\end{itemize}
+
+All these operations—adding, removing a specific node, and removing a random node—work in $\mathcal{O}(1)$ time.
+
+Additionally, to maintain the buckets while running Dijkstra's algorithm, a modified version called \textit{Augmented Dijkstra}, as described in~\cite{Abboud2023}, was implemented. The algorithm is presented below.
+\begin{algorithm}[H]
+	\caption{Augmented Dijkstra’s Algorithm}
+	\textbf{Inputs:} Weighted graph $G = (V, E, w)$ with weights in $(1, D]$, starting vertex $v^*$, array of distances $d$, sets $H_1, \dots, H_B$ of bucketed vertices\\
+	\textbf{Parameters:} Approximation factor $\alpha > 1$
+	\begin{algorithmic}[1]
+		\Procedure{AugmentedDijkstra}{$G, v^*, d, H_1, \dots, H_B$}
+		\State $d_{v^*} \gets 0$
+		\State $Q \gets$ Priority queue with single pair $(v^*, 0)$
+		\While{$Q$ is not empty}
+		\State $(u, d_u) \gets Q.\texttt{FindMin}()$
+		\State $Q.\texttt{DeleteMin}()$
+		\For{each edge $(u, v) \in E$}
+		\If{$d_v > d_u + w(u, v)$}
+		\State $H_{\lfloor \log_{\alpha}(d_v) \rfloor} \gets H_{\lfloor \log_{\alpha}(d_v) \rfloor} \setminus \{v\}$ \Comment{Remove $v$ from its old bucket}
+		\State $d_v \gets d_u + w(u, v)$
+		\State $H_{\lfloor \log_{\alpha}(d_v) \rfloor} \gets H_{\lfloor \log_{\alpha}(d_v) \rfloor} \cup \{v\}$ \Comment{Add $v$ to the new bucket}
+		\State $Q.\texttt{DecreaseKey}((v, d_v))$
+		\EndIf
+		\EndFor
+		\EndWhile
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+We describe the $\alpha$-Approximate Gonzalez's Algorithm as given in \cite{Abboud2023}.
+\begin{algorithm}[H]
+	\caption{$\alpha$-Approximate Gonzalez’s Algorithm}
+	\textbf{Inputs:} Weighted graph $G = (V, E, w)$ with weights in $(1, D]$\\
+	\textbf{Parameters:} Approximation factor $\alpha = 1 + 0.5\varepsilon$ for $\varepsilon > 0$
+	\begin{algorithmic}[1]
+		\Procedure{Gonzalez$_\alpha$}{$G$}
+		\State $R \gets nW$, $B \gets \lceil \log_{\alpha} R \rceil$
+		\State $S \gets \emptyset$ \Comment{Solution Set}
+		\State $H_1, \dots, H_{B-1} \gets \emptyset$, $H_B \gets V$ \Comment{Bucketized Vertices}
+		\State $d \gets$ array of size $n$ with all values $\infty$
+		\State $b_{\max} \gets B$
+		\While{$|S| < k$}
+		\While{$H_{b_{\max}} = \emptyset$}
+		\State $b_{\max} \gets b_{\max} - 1$
+		\EndWhile
+		\State $v \gets$ Random element from $H_{b_{\max}}$
+		\State $S \gets S \cup \{v\}$ \Comment{Include $v$ in the solution}
+		\State $H_{b_{\max}} \gets H_{b_{\max}} \setminus \{v\}$
+		\State \Call{AugmentedDijkstra}{$G, v, d, H_1, \dots, H_B$}
+		\EndWhile
+		\State \Return $S$
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+We also implement the $\alpha$-Approximate Gonzalez's Algorithm with the heuristic starting point. The algorithm is described below.
+\begin{algorithm}[H]
+	\caption{$\alpha$-Approximate Gonzalez’s Algorithm with heuristic starting point}
+	\textbf{Inputs:} Weighted graph $G = (V, E, w)$ with weights in $(1, D]$\\
+	\textbf{Parameters:} Approximation factor $\alpha = 1 + 0.5\varepsilon$ for $\varepsilon > 0$
+	\begin{algorithmic}[1]
+		\Procedure{Gonzalez$_\alpha$HUERISTIC}{$G$}
+		\State $R \gets nW$, $B \gets \lceil \log_{\alpha} R \rceil$
+		\State $S \gets \emptyset$ \Comment{Solution Set}
+		\State $H_1, \dots, H_{B-1} \gets \emptyset$, $H_B \gets V$ \Comment{Bucketized Vertices}
+		\State $d \gets$ array of size $n$ with all values $\infty$
+		\State $b_{\max} \gets B$
+		\State $firstPoint \gets \textbf{true}$
+		\While{$|S| < k$}
+		\While{$H_{b_{\max}} = \emptyset$}
+		\State $b_{\max} \gets b_{\max} - 1$
+		\EndWhile
+		\If{firstPoint}
+		\State $v \gets$  $FindGoodStartingNode(G)$
+		\State $firstPoint \gets \textbf{false}$
+		\Else
+		\State $v \gets$ Random element from $H_{b_{\max}}$
+		\EndIf
+		\State $S \gets S \cup \{v\}$ \Comment{Include $v$ in the solution}
+		\State $H_{b_{\max}} \gets H_{b_{\max}} \setminus \{v\}$
+		\State \Call{AugmentedDijkstra}{$G, v, d, H_1, \dots, H_B$}
+		\EndWhile
+		\State \Return $S$
+		\EndProcedure
+	\end{algorithmic}
+\end{algorithm}
+
+\subsubsection*{Time complexity:}
+The $\alpha$-Approximate Gonzalez's Algorithm has a time complexity of $\mathcal{O}((n \log^2 n + m \log n) \log(nD) / \varepsilon)$ for a $(2 + \varepsilon)$-approximation of the $k$-center problem, as given in \cite{Abboud2023}, where $\varepsilon > 0$ and $D$ is the maximum distance (edge weight) in the graph. Additionally, since we use a standard heap instead of a Fibonacci heap, an extra $\log n$ factor is incurred in practice.
 
 
-All three algorithms rely on Dijkstra’s algorithm for computing shortest paths, which is central to evaluating distances from centers to other vertices.
+
 
 \subsection*{Implementation Details}
 
@@ -307,18 +424,7 @@ To avoid recomputing distances from scratch during center selection, distance ar
 
 Graph instances were read from preprocessed input files representing real-world road networks with low average degree (around 2.15). All experiments were run on a Linux-based system with a modern CPU and sufficient RAM.
 
-\subsection*{Algorithm Engineering Concepts}
-
-To improve practical runtime, the following engineering techniques were applied:
-
-\begin{itemize}
-	\item \textbf{Lazy Dijkstra Updates:} Instead of clearing and rebuilding the heap at each step, previously computed distances were reused where possible, and updates were only made when required.
-	\item \textbf{Efficient Memory Layout:} Adjacency lists and distance arrays were stored using contiguous memory to maximize cache performance.
-	\item \textbf{Early Termination:} In MDRI, the binary search loop was terminated early if a feasible radius was found for the given $k$.
-	\item \textbf{Profiling and Optimization:} Execution time for each component was measured and bottlenecks (e.g., repeated heap operations) were optimized.
-\end{itemize}
-
-These optimizations allowed the algorithms to scale to large sparse graphs efficiently while preserving approximation guarantees.
+Also, for implementing the visualizations Leaflet-JS library and a flask application was used.
 
 
 \section{Experimental Evaluation}
@@ -331,22 +437,90 @@ The experiments were conducted on road network graphs take from Open Street Maps
 
 The computations were performed on a machine equipped with an \textbf{AMD Ryzen 7 3700X} 8-Core Processor with a base clock speed of \textbf{3.6\,GHz}, and \textbf{125\,GiB} of RAM.
 
-
 \subsection{Results}%
 \label{sub:Results}
-In this part, the results are presented. This includes comparison of running time and memory usage.\\
-To visualize the results we recommend one of the following graphing tools:
-\begin{itemize}
-	\item \textbf{mathplotlib:}\\ 
-		\href{https://matplotlib.org/}{matplotlib} is a library for python which allows the direct visualization of the produced results.
-	\item \textbf{R:}\\
-		R is a programming language for statistical computations, which provides different graphing possibilities. One of the better known is \href{https://ggplot2.tidyverse.org/}{ggplot2}.
-	\item \textbf{gnuplot:}\\
-		\href{http://www.gnuplot.info/}{gnuplot} is a command-line plotting program. It can also be used to graph data directly from different programming languages, such as Java and C++.
-\end{itemize}
+
+We conducted experiments on sparse road network graphs of varying sizes to evaluate the performance of the three algorithms: MDRI, Gonzalez, and $\alpha$-Gonzalez. Each algorithm was tested with different starting strategies (random vs. chosen), and for MDRI, multiple center expansion strategies were explored (sequential end vs. furthest nodes). The evaluation considered two main metrics: \textbf{maximum distance from centers}, and \textbf{average distance to centers}, both averaged over multiple values of $k$. Execution time was also analyzed.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.45\textwidth]{max_distance_from_centers_vs_V_ALL_k.png}
+	\caption{Maximum distance from centers vs. number of nodes $V$ (averaged over all $k$)}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.45\textwidth]{ALL_k_max_distance_from_centers.png}
+	\caption{Maximum distance (averaged over all $k$) for each algorithm configuration}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.45\textwidth]{average_distance_vs_V_ALL_k.png}
+	\caption{Average distance to centers vs. number of nodes $V$ (averaged over all $k$)}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.45\textwidth]{ALL_k_average_distance.png}
+	\caption{Average distance to centers (averaged over all $k$) for each configuration}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.45\textwidth]{time_in_ms_vs_V_ALL_k.png}
+	\caption{Running time (ms) vs. number of nodes $V$ (averaged over all $k$)}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.45\textwidth]{ALL_k_time_in_ms.png}
+	\caption{Running time (ms, averaged over all $k$) for each configuration}
+\end{figure}
+
+Additionally, a few visualizations of the $k$ centers outputs are included below. By visual inspection, the selected centers appear to be reasonably well placed.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{SS_1_k50_alpha_gon.png}
+	\caption{Visualization of $\alpha$-Gonzalez algorithm with $k = 50$ on a road network ($V = 2000$, $E = 2190$). Red dots denote selected centers.}
+	\label{fig:ss1_alpha_gon}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{SS_2_k_10_MDRI.png}
+	\caption{Visualization of MDRI algorithm with $k = 10$ on a road network ($V = 1000$, $E = 1084$). Red dots indicate the computed centers.}
+	\label{fig:ss2_mdri}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{SS_3_k100_Gon.png}
+	\caption{Visualization of Gonzalez algorithm with $k = 100$ on a larger road network ($V = 10000$, $E = 10749$). Red dots show the selected centers.}
+	\label{fig:ss3_gon}
+\end{figure}
+
+
+
+\subsection*{Tools Used}
+
+Python libraries \textbf{matplotlib} and \textbf{pandas} were used to produced the plots and processing data.
 
 \section{Discussion and Conclusion}
-In this section, the results are discussed and interpreted. Finally, the work is summarized shortly.
+
+The experimental results show the trade-offs between solution quality and runtime efficiency among the evaluated algorithms.
+
+\begin{itemize}
+	\item \textbf{Solution Quality:} The lowest maximum and average distances are consistently achieved by $\alpha$-Gonzalez and Gonzalez algorithms, with the best performance from $\alpha$-Gonzalez with a chosen start node. MDRI yields significantly higher distances, especially with chosen start and furthest-node expansion.
+	
+	\item \textbf{Running Time:} MDRI is substantially slower than the other algorithms, especially as the graph size increases. In contrast, Gonzalez and $\alpha$-Gonzalez scale better and maintain low runtime.
+	
+	\item \textbf{Start Node Heuristics:} Using a chosen start (based on min-max distance) slightly improves accuracy in all cases. However, the improvement is modest for Gonzalez and $\alpha$-Gonzalez, indicating that the random start is often sufficient for these simpler heuristics.
+\end{itemize}
+
+In conclusion, while the MDRI algorithm offers theoretical guarantees and parameterized accuracy, it is not practical for large graphs due to high runtime. \textbf{$\alpha$-Gonzalez stands out as the best-performing method in practice, offering best speed and approximation quality.}
+
 
 %\section{References}
 %The references list the external resources used in the work at hand. \LaTeX$ $  offers special ways to list those resources. In this template the references are stored in the 'refs.bib' file and can be referenced with the '\textbackslash$ $cite\{REF\}' command, where REF is a label defined in the .bib file. This example shows how such a reference looks like: \cite{exa}.
