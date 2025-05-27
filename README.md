@@ -22,9 +22,7 @@ Each algorithm supports two types of starting node selection:
 | `common_functions.h`        | Shared utility functions (e.g., Dijkstra, input) |
 | `run_k_centers.cpp`         | Main runner script to test and compare algorithms |
 
-## How to Run
-
-```bash
+## How to Run:
 g++ run_k_centers.cpp
 ./a.out
 
