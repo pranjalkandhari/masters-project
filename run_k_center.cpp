@@ -18,9 +18,9 @@ vector<int> list_of_k = {1, 5, 10, 20, 50, 100, 500, 1000, 10000};
 
 int NUMBER_OF_TRIES_IN_RANDOMIZED_ALGORITHMS = 10;
 
-string VISUALIZING_APP_OUTPUTS_PATH = "visualising_app/outputs/";
+string VISUALIZING_APP_OUTPUTS_PATH = "visualization_and_report_latex/visualising_app/outputs/";
 
-string META_DATA_OUTPUT_FILE = "visualising_app/meta_data.txt";
+string META_DATA_OUTPUT_FILE = "visualization_and_report_latex/visualising_app/meta_data.txt";
 
 bool FIND_MAX_DISTANCE = true; // This runs dijkstra k times.
 
