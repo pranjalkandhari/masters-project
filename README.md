@@ -1,4 +1,33 @@
-# Masters Project
+# Master's Project – Approximation Algorithms for the $k$-Center Problem in Sparse Graphs
+
+This project implements and evaluates three approximation algorithms for the $k$-center problem on sparse graphs, based on the paper *"On the Fine-Grained Complexity of Approximating k-Center in Sparse Graphs"* by Abboud et al.
+
+## Algorithms Implemented
+
+- **MDRI** – Maximal Distance-$r$ Independent Set
+- **Gonzalez's Algorithm** – Classic 2-approximation
+- **$\alpha$-Approximate Gonzalez** – Fast variant with relaxed guarantees
+
+Each algorithm supports two types of starting node selection:
+- Random Start
+- Heuristic Start (based on min-max Dijkstra distances)
+
+## File Structure
+
+| File                        | Description                                      |
+|-----------------------------|--------------------------------------------------|
+| `mdri.h`                    | Implementation of the MDRI algorithm             |
+| `gonzalez.h`                | Implementation of Gonzalez's algorithm           |
+| `alpha_approximate_gonzalez.h` | Implementation of $\alpha$-approximate Gonzalez |
+| `common_functions.h`        | Shared utility functions (e.g., Dijkstra, input) |
+| `run_k_centers.cpp`         | Main runner script to test and compare algorithms |
+
+## How to Run
+
+```bash
+g++ run_k_centers.cpp
+./a.out
+
 
 Road network 1 (k == 20):
 ![Screenshot1](screenshots/SS1.png)
